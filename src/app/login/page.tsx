@@ -48,7 +48,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#7b776a]">Side A · Track 01</p>
           <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Welcome to the jam room</h2>
           <p className="mb-8 mt-2 text-[15px] text-[#4a483e]">
-            Sign in with Google or your email. New faces are reviewed by the club before they can book the room.
+            {env.googleConfigured ? "Sign in with Google or your email." : "Sign in with a code sent to your email."} New faces are reviewed by the club before they can book the room.
           </p>
           <LoginPanel googleEnabled={env.googleConfigured} passwordEnabled={env.emailPassword} devLogin={env.devLogin} error={error} />
           <p className="mt-8 text-xs leading-relaxed text-[#7b776a]">

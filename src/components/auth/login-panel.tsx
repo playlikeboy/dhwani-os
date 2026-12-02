@@ -107,7 +107,7 @@ export function LoginPanel({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="force-light space-y-5 text-ink">
       {googleEnabled ? (
         <Button
           size="xl"
