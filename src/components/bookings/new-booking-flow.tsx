@@ -1,4 +1,5 @@
 "use client";
+import { dayLong } from "@/components/calendar/types";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -8,7 +9,7 @@ import { DayStrip } from "@/components/calendar/day-strip";
 import { selectionProblem } from "@/components/calendar/time-grid";
 import { hydrate, type ScheduleData } from "@/components/calendar/types";
 import { getScheduleAction } from "@/server/actions/bookings";
-import { addDays, formatDayLong, formatTime, fromLocal, localDateOf, type LocalDate } from "@/lib/time";
+import { addDays, formatTime, fromLocal, localDateOf, type LocalDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { BookingForm, type BookingFormContext } from "./booking-form";
 import { BookingSuccess, type BookedSummary } from "./booking-success";
@@ -75,7 +76,7 @@ export function NewBookingFlow({
       <section className="min-w-0 space-y-4">
         <DayStrip start={today} days={r.maxAdvanceDays + 1} value={date} today={today} onChange={setDate} dots={dots} />
         <Card className="p-4">
-          <p className="label-mono">{formatDayLong(fromLocal(date, 0))}</p>
+          <p className="label-mono">{dayLong(fromLocal(date, 0))}</p>
           <p className="mt-1 text-sm text-ink-2">
             {slots.length > 0
               ? `${slots.length} free starting times for a ${r.defaultDurationMinutes}-minute session`

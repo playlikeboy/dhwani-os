@@ -18,7 +18,14 @@ export const env = {
   get googleConfigured() {
     return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   },
-  /** Password login for seeded demo accounts. Hard-disabled in production builds. */
+  /**
+   * Email + password sign-in/sign-up for members without Google. On by default; set
+   * ENABLE_EMAIL_PASSWORD=false to go Google-only. Passwords are always hashed (scrypt).
+   */
+  get emailPassword() {
+    return process.env.ENABLE_EMAIL_PASSWORD !== "false";
+  },
+  /** Prefills the demo admin on the login form. Hard-disabled in production builds. */
   get devLogin() {
     return process.env.NODE_ENV !== "production" && process.env.ENABLE_DEV_LOGIN === "true";
   },

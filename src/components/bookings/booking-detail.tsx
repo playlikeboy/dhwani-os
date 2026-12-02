@@ -1,4 +1,5 @@
 "use client";
+import { dayLong } from "@/components/calendar/types";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,7 +37,6 @@ import { ROLE_LABELS, type MusicalRole } from "@/lib/constants";
 import { BOOKING_STATUS_LABELS, type BookingStatus } from "@/lib/validation/booking";
 import {
   formatDateTime,
-  formatDayLong,
   formatDuration,
   formatHm,
   formatTime,
@@ -208,7 +208,7 @@ function ModifyDialog({ b }: { b: BookingDetailData }) {
         </Field>
         {startsAt && endsAt ? (
           <p className="text-sm text-ink-2">
-            New slot: {formatDayLong(startsAt)}, {formatTime(startsAt)} – {formatTime(endsAt)}
+            New slot: {dayLong(startsAt)}, {formatTime(startsAt)} – {formatTime(endsAt)}
           </p>
         ) : null}
       </div>
@@ -253,7 +253,7 @@ export function BookingDetailView({ b, initialCode }: { b: BookingDetailData; in
             <p className="flex items-center gap-2">
               <Clock className="size-4 text-ink-3" />
               <span>
-                {formatDayLong(b.startsAt)}
+                {dayLong(b.startsAt)}
                 <br />
                 <b className="text-ink">
                   {formatTime(b.startsAt)} – {formatTime(b.endsAt)}

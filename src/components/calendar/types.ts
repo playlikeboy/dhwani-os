@@ -109,3 +109,12 @@ export const HATCH =
   "repeating-linear-gradient(135deg, color-mix(in oklab, var(--ink) 7%, transparent) 0 2px, transparent 2px 9px)";
 export const HATCH_CORAL =
   "repeating-linear-gradient(135deg, color-mix(in oklab, var(--coral) 30%, transparent) 0 3px, color-mix(in oklab, var(--coral) 8%, transparent) 3px 10px)";
+
+const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MO = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** "Tuesday, 1 December 2026" in IST, built without Intl so server and browser render identical text. */
+export function dayLong(d: Date): string {
+  const p = toLocalParts(d);
+  return `${WD[p.weekday]}, ${p.day} ${MO[p.month - 1]} ${p.year}`;
+}

@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "./env";
@@ -26,7 +27,14 @@ export const auth = betterAuth({
         },
       }
     : {},
-  emailAndPassword: { enabled: env.devLogin, autoSignIn: true, minPasswordLength: 8 },
+  // Passwords are hashed by Better Auth (scrypt, per-password salt) — never stored in plain text.
+  emailAndPassword: {
+    enabled: env.emailPassword || env.devLogin,
+    autoSignIn: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+    requireEmailVerification: false,
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24,
@@ -35,8 +43,31 @@ export const auth = betterAuth({
   },
   account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
   advanced: { cookiePrefix: "dhwani", useSecureCookies: env.appUrl.startsWith("https://") },
-  rateLimit: { enabled: true, window: 60, max: 60 },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 60,
+    customRules: {
+      "/sign-in/email": { window: 300, max: 8 },
+      "/sign-up/email": { window: 3600, max: 5 },
+    },
+  },
   databaseHooks: {
+    account: {
+      create: {
+        /**
+         * Anti account-pre-hijacking: if someone registered a password for this email before
+         * its real owner signed in with Google, the Google sign-in proves ownership — so any
+         * pre-existing password on the account is discarded. The owner can set a new one.
+         */
+        after: async (account) => {
+          if (account.providerId !== "google") return;
+          await db
+            .delete(schema.accounts)
+            .where(and(eq(schema.accounts.userId, account.userId), eq(schema.accounts.providerId, "credential")));
+        },
+      },
+    },
     user: {
       create: {
         before: async (user) => {

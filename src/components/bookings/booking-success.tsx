@@ -1,4 +1,5 @@
 "use client";
+import { dayLong } from "@/components/calendar/types";
 import * as React from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -6,7 +7,7 @@ import { motion } from "motion/react";
 import { CalendarPlus, Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FloatingNotes, SuccessBurst } from "@/components/music/art";
-import { formatDayLong, formatDuration, formatTime } from "@/lib/time";
+import { formatDuration, formatTime } from "@/lib/time";
 import { play } from "@/lib/sound";
 import { downloadIcs } from "./ics";
 
@@ -49,7 +50,7 @@ export function BookingSuccess({ booking, onAnother }: { booking: BookedSummary;
         <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{pending ? "Request sent!" : "Room booked!"}</h2>
         <div className="card mx-auto mt-6 w-full max-w-sm p-4 text-left">
           <p className="font-display text-lg font-semibold">{booking.title}</p>
-          <p className="mt-1 text-sm text-ink-2">{formatDayLong(booking.startsAt)}</p>
+          <p className="mt-1 text-sm text-ink-2">{dayLong(booking.startsAt)}</p>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-2">
             <Clock className="size-3.5" /> {formatTime(booking.startsAt)} – {formatTime(booking.endsAt)} · {formatDuration(minutes)}
           </p>

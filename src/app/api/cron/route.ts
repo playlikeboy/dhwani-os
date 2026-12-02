@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { flushPushQueue } from "@/server/push";
+import { deliverPending } from "@/server/deliver";
 import { finalizePastBookings } from "@/server/services/bookings";
 import { sendBookingReminders } from "@/server/services/notifications";
 
@@ -37,6 +37,6 @@ export async function GET(request: Request) {
     console.error("[cron] reminders failed", e);
     out.reminders = { error: true };
   }
-  out.push = await flushPushQueue(db);
+  out.delivery = await deliverPending(db);
   return NextResponse.json({ ok: true, ranAt: new Date().toISOString(), ...out });
 }

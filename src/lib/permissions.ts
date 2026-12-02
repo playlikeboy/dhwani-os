@@ -13,6 +13,10 @@ export const PERMISSIONS = {
   "settings.manage": "Change club settings",
   "audit.view": "Read the audit log",
   "analytics.view": "See administrative analytics",
+  "keys.manage": "Correct key records, mark keys missing/recovered, resolve disputes",
+  "equipment.repair": "Acknowledge issue reports and update repair progress",
+  "meetings.manage": "Schedule, reschedule and cancel club meetings",
+  "communications.send": "Send bulk emails and urgent announcements",
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -31,6 +35,14 @@ export const ROLE_LABEL: Record<ClubRole, string> = {
 export const DEFAULT_ROLE_PERMISSIONS: Record<ClubRole, Permission[]> = {
   super_admin: ALL_PERMISSIONS,
   admin: ALL_PERMISSIONS,
-  moderator: ["members.view", "members.approve", "members.moderate", "announcements.manage", "analytics.view"],
+  moderator: [
+    "members.view",
+    "members.approve",
+    "members.moderate",
+    "announcements.manage",
+    "analytics.view",
+    "keys.manage",
+    "equipment.repair",
+  ],
   member: [],
 };

@@ -14,6 +14,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigserial,
+  customType,
   boolean,
   check,
   date,
@@ -93,7 +94,7 @@ export const eventStatus = pgEnum("event_status", ["draft", "published", "cancel
 export const rsvpStatus = pgEnum("rsvp_status", ["going", "interested", "cancelled"]);
 export const participantRole = pgEnum("participant_role", ["performer", "organizer", "volunteer", "crew"]);
 export const announcementScope = pgEnum("announcement_scope", ["club", "band"]);
-export const announcementPriority = pgEnum("announcement_priority", ["normal", "important"]);
+export const announcementPriority = pgEnum("announcement_priority", ["normal", "important", "urgent"]);
 export const equipmentCategory = pgEnum("equipment_category", [
   "guitar",
   "bass",
@@ -106,6 +107,10 @@ export const equipmentCategory = pgEnum("equipment_category", [
   "cable",
   "stand",
   "other",
+  "instrument_cable",
+  "adapter",
+  "connector",
+  "accessory",
 ]);
 export const equipmentCondition = pgEnum("equipment_condition", [
   "new",
@@ -114,6 +119,53 @@ export const equipmentCondition = pgEnum("equipment_condition", [
   "needs_repair",
   "out_of_service",
 ]);
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+export const equipmentStatus = pgEnum("equipment_status", ["working", "damaged", "under_repair", "unknown"]);
+export const reportSeverity = pgEnum("report_severity", ["minor", "partial", "not_working", "safety"]);
+export const repairStatus = pgEnum("repair_status", [
+  "reported",
+  "acknowledged",
+  "in_progress",
+  "waiting_parts",
+  "repaired",
+  "verified",
+  "closed",
+]);
+export const keyStatus = pgEnum("key_status", ["with_member", "unknown", "missing"]);
+export const keyMovementType = pgEnum("key_movement_type", [
+  "self_assigned",
+  "handover",
+  "offline_handover",
+  "admin_correction",
+  "marked_missing",
+  "recovered",
+  "admin_note",
+]);
+export const handoverState = pgEnum("handover_state", ["awaiting", "confirmed", "disputed", "superseded"]);
+export const disputeStatus = pgEnum("dispute_status", ["open", "resolved"]);
+export const meetingType = pgEnum("meeting_type", [
+  "general",
+  "core_team",
+  "band",
+  "event_planning",
+  "auditions",
+  "announcement",
+]);
+export const meetingStatus = pgEnum("meeting_status", ["draft", "scheduled", "cancelled", "completed"]);
+export const meetingRsvpStatus = pgEnum("meeting_rsvp_status", ["going", "not_going", "maybe"]);
+export const reminderStatus = pgEnum("reminder_status", ["pending", "sent", "cancelled"]);
+export const emailStatus = pgEnum("email_status", ["queued", "sending", "sent", "failed", "skipped"]);
+export const campaignStatus = pgEnum("campaign_status", [
+  "draft",
+  "scheduled",
+  "sending",
+  "sent",
+  "partially_failed",
+  "failed",
+  "cancelled",
+]);
+
 export const equipmentRequestStatus = pgEnum("equipment_request_status", [
   "pending",
   "approved",
@@ -759,6 +811,14 @@ export const announcements = pgTable(
     bandId: uuid("band_id").references(() => bands.id),
     priority: announcementPriority("priority").notNull().default("normal"),
     pinned: boolean("pinned").notNull().default(false),
+    /** all_active | core_team | band (scope=band) — who receives it. */
+    audience: text("audience").notNull().default("all_active"),
+    startsAt: ts("starts_at").notNull().defaultNow(),
+    expiresAt: ts("expires_at"),
+    requiresAck: boolean("requires_ack").notNull().default(false),
+    sendEmail: boolean("send_email").notNull().default(false),
+    /** Set once fan-out (in-app/push/email) has run — guarantees alerts go out only once. */
+    deliveredAt: ts("delivered_at"),
     authorId: text("author_id")
       .notNull()
       .references(() => users.id),
@@ -808,6 +868,9 @@ export const notificationPreferences = pgTable("notification_preferences", {
   events: boolean("events").notNull().default(true),
   announcements: boolean("announcements").notNull().default(true),
   reminders: boolean("reminders").notNull().default(true),
+  keys: boolean("keys").notNull().default(true),
+  equipment: boolean("equipment").notNull().default(true),
+  meetings: boolean("meetings").notNull().default(true),
   push: boolean("push").notNull().default(false),
   email: boolean("email").notNull().default(false),
   updatedAt: updatedAt(),
@@ -838,6 +901,11 @@ export const equipment = pgTable(
     condition: equipmentCondition("condition").notNull().default("good"),
     storageLocation: text("storage_location"),
     notes: text("notes"),
+    /** Public traffic-light status. Only a verification step may move an item back to `working`. */
+    status: equipmentStatus("status").notNull().default("unknown"),
+    statusUpdatedAt: ts("status_updated_at").notNull().defaultNow(),
+    lastVerifiedAt: ts("last_verified_at"),
+    imageUploadId: uuid("image_upload_id"),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -913,3 +981,381 @@ export const rateLimits = pgTable("rate_limits", {
   count: integer("count").notNull().default(0),
   resetAt: ts("reset_at").notNull(),
 });
+
+/* ───────────────────────────── Uploads ───────────────────────────── */
+
+/**
+ * Validated, re-encoded images (EXIF stripped by sharp) stored in Postgres so they live
+ * with the rest of the club's data on Neon. Served only to signed-in active members
+ * through /api/uploads/[id].
+ */
+export const uploads = pgTable(
+  "uploads",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id),
+    purpose: text("purpose").notNull(), // equipment_report | repair | equipment | meeting | campaign
+    mime: text("mime").notNull(),
+    bytes: integer("bytes").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    sha256: text("sha256").notNull(),
+    filename: text("filename"),
+    data: bytea("data").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("uploads_owner_idx").on(t.ownerId), check("uploads_size", sql`${t.bytes} > 0 AND ${t.bytes} <= 8388608`)],
+);
+
+/* ─────────────────────────── Key management ─────────────────────────── */
+
+export const clubKeys = pgTable(
+  "club_keys",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    slug: text("slug").notNull().unique(),
+    description: text("description"),
+    /** The key shown in the app header. Exactly one active primary key. */
+    isPrimary: boolean("is_primary").notNull().default(false),
+    status: keyStatus("status").notNull().default("unknown"),
+    currentHolderId: text("current_holder_id").references(() => users.id),
+    holderSince: ts("holder_since"),
+    lastMovementId: uuid("last_movement_id"),
+    /** Bumped on every movement; guards against concurrent conflicting updates. */
+    version: integer("version").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("club_keys_one_primary").on(t.isPrimary).where(sql`${t.isPrimary} AND ${t.isActive}`),
+    check("club_keys_holder_status", sql`(${t.status} = 'with_member') = (${t.currentHolderId} IS NOT NULL)`),
+  ],
+);
+
+/** Immutable log: every change to a key's whereabouts is a new row. Corrections are new rows too. */
+export const keyMovements = pgTable(
+  "key_movements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    keyId: uuid("key_id")
+      .notNull()
+      .references(() => clubKeys.id),
+    type: keyMovementType("type").notNull(),
+    fromUserId: text("from_user_id").references(() => users.id),
+    toUserId: text("to_user_id").references(() => users.id),
+    /** The signed-in person who submitted this record — never taken from request input. */
+    recordedBy: text("recorded_by")
+      .notNull()
+      .references(() => users.id),
+    statusAfter: keyStatus("status_after").notNull(),
+    note: text("note"),
+    /** For admin corrections: the movement being corrected. */
+    correctsMovementId: uuid("corrects_movement_id"),
+    occurredAt: ts("occurred_at").notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("key_movements_key_idx").on(t.keyId, t.occurredAt),
+    index("key_movements_to_idx").on(t.toUserId),
+  ],
+);
+
+/** Recipient confirmation for handovers recorded by someone other than the recipient. */
+export const keyHandoverConfirmations = pgTable(
+  "key_handover_confirmations",
+  {
+    movementId: uuid("movement_id")
+      .primaryKey()
+      .references(() => keyMovements.id),
+    recipientId: text("recipient_id")
+      .notNull()
+      .references(() => users.id),
+    state: handoverState("state").notNull().default("awaiting"),
+    respondedAt: ts("responded_at"),
+    responseNote: text("response_note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("key_confirmations_recipient_idx").on(t.recipientId, t.state)],
+);
+
+export const keyDisputes = pgTable(
+  "key_disputes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    movementId: uuid("movement_id")
+      .notNull()
+      .references(() => keyMovements.id),
+    raisedBy: text("raised_by")
+      .notNull()
+      .references(() => users.id),
+    reason: text("reason").notNull(),
+    status: disputeStatus("status").notNull().default("open"),
+    resolvedBy: text("resolved_by").references(() => users.id),
+    resolvedAt: ts("resolved_at"),
+    resolutionNote: text("resolution_note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("key_disputes_status_idx").on(t.status)],
+);
+
+/* ─────────────────────── Equipment reports & repairs ─────────────────────── */
+
+export const equipmentReports = pgTable(
+  "equipment_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    equipmentId: uuid("equipment_id").references(() => equipment.id),
+    /** For items not yet in the inventory; an admin links or creates the item later. */
+    unlistedName: text("unlisted_name"),
+    description: text("description").notNull(),
+    severity: reportSeverity("severity").notNull(),
+    location: text("location"),
+    reportedBy: text("reported_by")
+      .notNull()
+      .references(() => users.id),
+    status: repairStatus("status").notNull().default("reported"),
+    closedAt: ts("closed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("equipment_reports_equipment_idx").on(t.equipmentId, t.createdAt),
+    index("equipment_reports_status_idx").on(t.status),
+    check("equipment_report_target", sql`${t.equipmentId} IS NOT NULL OR ${t.unlistedName} IS NOT NULL`),
+  ],
+);
+
+/** Append-only repair timeline for a report. */
+export const equipmentRepairUpdates = pgTable(
+  "equipment_repair_updates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reportId: uuid("report_id")
+      .notNull()
+      .references(() => equipmentReports.id),
+    fromStatus: repairStatus("from_status"),
+    toStatus: repairStatus("to_status").notNull(),
+    note: text("note").notNull(),
+    updatedBy: text("updated_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("equipment_repair_updates_report_idx").on(t.reportId, t.createdAt)],
+);
+
+export const equipmentReportImages = pgTable(
+  "equipment_report_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reportId: uuid("report_id")
+      .notNull()
+      .references(() => equipmentReports.id),
+    repairUpdateId: uuid("repair_update_id").references(() => equipmentRepairUpdates.id),
+    uploadId: uuid("upload_id")
+      .notNull()
+      .references(() => uploads.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("equipment_report_images_report_idx").on(t.reportId)],
+);
+
+export const equipmentStatusHistory = pgTable(
+  "equipment_status_history",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    equipmentId: uuid("equipment_id")
+      .notNull()
+      .references(() => equipment.id),
+    fromStatus: equipmentStatus("from_status"),
+    toStatus: equipmentStatus("to_status").notNull(),
+    reason: text("reason").notNull(),
+    reportId: uuid("report_id").references(() => equipmentReports.id),
+    changedBy: text("changed_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("equipment_status_history_item_idx").on(t.equipmentId, t.createdAt)],
+);
+
+/* ─────────────────────────── Email delivery ─────────────────────────── */
+
+/**
+ * Transactional outbox for every email. Rows are inserted inside the business transaction
+ * and delivered by a background flush (cron / after()), with a unique dedupe key so a
+ * retry can never email the same person twice for the same thing.
+ */
+export const emailDeliveryLogs = pgTable(
+  "email_delivery_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").references(() => users.id),
+    toEmail: text("to_email").notNull(),
+    subject: text("subject").notNull(),
+    template: text("template").notNull(),
+    /** Rendering input for the template (title, body, cta…). */
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    campaignId: uuid("campaign_id"),
+    status: emailStatus("status").notNull().default("queued"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: ts("next_attempt_at").notNull().defaultNow(),
+    providerMessageId: text("provider_message_id"),
+    lastError: text("last_error"),
+    sentAt: ts("sent_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("email_logs_queue_idx").on(t.status, t.nextAttemptAt),
+    index("email_logs_campaign_idx").on(t.campaignId),
+    index("email_logs_user_idx").on(t.userId),
+  ],
+);
+
+/* ───────────────────────────── Meetings ───────────────────────────── */
+
+export const meetings = pgTable(
+  "meetings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    description: text("description"),
+    type: meetingType("type").notNull(),
+    location: text("location").notNull(),
+    agenda: text("agenda"),
+    startsAt: ts("starts_at").notNull(),
+    endsAt: ts("ends_at").notNull(),
+    status: meetingStatus("status").notNull().default("draft"),
+    /** all_active | core_team | band | selected */
+    audience: text("audience").notNull().default("all_active"),
+    bandId: uuid("band_id").references(() => bands.id),
+    attachmentUploadId: uuid("attachment_upload_id").references(() => uploads.id),
+    attachmentUrl: text("attachment_url"),
+    /** Bumped on every reschedule; reminders of older versions are void. */
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => users.id),
+    publishedAt: ts("published_at"),
+    cancelledAt: ts("cancelled_at"),
+    cancelReason: text("cancel_reason"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("meetings_starts_idx").on(t.startsAt), check("meeting_window", sql`${t.endsAt} > ${t.startsAt}`)],
+);
+
+export const meetingParticipants = pgTable(
+  "meeting_participants",
+  {
+    meetingId: uuid("meeting_id")
+      .notNull()
+      .references(() => meetings.id),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    required: boolean("required").notNull().default(true),
+    addedAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.meetingId, t.userId] }), index("meeting_participants_user_idx").on(t.userId)],
+);
+
+export const meetingRsvps = pgTable(
+  "meeting_rsvps",
+  {
+    meetingId: uuid("meeting_id")
+      .notNull()
+      .references(() => meetings.id),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    status: meetingRsvpStatus("status").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.meetingId, t.userId] })],
+);
+
+export const meetingReminders = pgTable(
+  "meeting_reminders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    meetingId: uuid("meeting_id")
+      .notNull()
+      .references(() => meetings.id),
+    offsetMinutes: integer("offset_minutes").notNull(),
+    meetingVersion: integer("meeting_version").notNull(),
+    sendAt: ts("send_at").notNull(),
+    status: reminderStatus("status").notNull().default("pending"),
+    sentAt: ts("sent_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("meeting_reminders_unique").on(t.meetingId, t.offsetMinutes, t.meetingVersion),
+    index("meeting_reminders_due_idx").on(t.status, t.sendAt),
+  ],
+);
+
+/* ─────────────────────────── Communications ─────────────────────────── */
+
+export const emailCampaigns = pgTable(
+  "email_campaigns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    subject: text("subject").notNull(),
+    /** Restricted Markdown (headings, paragraphs, lists, links, notices). Rendered + sanitised server-side. */
+    body: text("body").notNull(),
+    /** all_active | all_registered | selected | academic_year | band_leaders | bands | core_team */
+    audience: text("audience").notNull().default("all_active"),
+    audienceYear: integer("audience_year"),
+    audienceBandIds: uuid("audience_band_ids").array().notNull().default(sql`'{}'::uuid[]`),
+    attachmentUploadId: uuid("attachment_upload_id").references(() => uploads.id),
+    status: campaignStatus("status").notNull().default("draft"),
+    scheduledAt: ts("scheduled_at"),
+    recipientCount: integer("recipient_count").notNull().default(0),
+    sentCount: integer("sent_count").notNull().default(0),
+    failedCount: integer("failed_count").notNull().default(0),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => users.id),
+    startedAt: ts("started_at"),
+    finishedAt: ts("finished_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("email_campaigns_status_idx").on(t.status, t.scheduledAt)],
+);
+
+/** Frozen recipient list per campaign. PK guarantees one email per person per campaign. */
+export const emailCampaignRecipients = pgTable(
+  "email_campaign_recipients",
+  {
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => emailCampaigns.id),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    email: text("email").notNull(),
+    deliveryLogId: uuid("delivery_log_id").references(() => emailDeliveryLogs.id),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.campaignId, t.userId] })],
+);
+
+export const announcementAcknowledgements = pgTable(
+  "announcement_acknowledgements",
+  {
+    announcementId: uuid("announcement_id")
+      .notNull()
+      .references(() => announcements.id),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    acknowledgedAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.announcementId, t.userId] })],
+);

@@ -22,6 +22,20 @@
       "when": 1796187853839,
       "tag": "0002_profile_roll_entry",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796189186874,
+      "tag": "0003_keys_equipment_comms",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796189187784,
+      "tag": "0004_keys_guards",
+      "breakpoints": true
     }
   ]
 }

@@ -38,7 +38,10 @@ export function CalendarApp({
   initialData,
   ctx,
   userName,
+  serverNow,
 }: {
+  /** Render-time clock from the server, so the first client render hydrates identically. */
+  serverNow: string;
   initialView: CalView;
   explicitView: boolean;
   initialDate: LocalDate;
@@ -51,7 +54,7 @@ export function CalendarApp({
   const [date, setDate] = React.useState<LocalDate>(initialDate);
   const [data, setData] = React.useState<ScheduleData>(() => hydrate(initialData));
   const [loading, setLoading] = React.useState(false);
-  const [now, setNow] = React.useState(() => new Date());
+  const [now, setNow] = React.useState(() => new Date(serverNow));
   const [selection, setSelection] = React.useState<Selection | null>(null);
   const [success, setSuccess] = React.useState<BookedSummary | null>(null);
   const [nextFree, setNextFree] = React.useState<Array<{ start: Date; end: Date }>>([]);
@@ -70,6 +73,7 @@ export function CalendarApp({
 
   // Tick the now-line.
   React.useEffect(() => {
+    setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(t);
   }, []);

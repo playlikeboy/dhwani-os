@@ -38,6 +38,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         initialData={{ ...schedule, events }}
         ctx={ctx}
         userName={actor.displayName}
+        serverNow={new Date().toISOString()}
       />
     </>
   );

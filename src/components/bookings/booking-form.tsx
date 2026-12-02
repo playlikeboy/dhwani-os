@@ -1,4 +1,5 @@
 "use client";
+import { dayLong } from "@/components/calendar/types";
 import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,7 +13,6 @@ import { BOOKING_PURPOSES } from "@/lib/constants";
 import { mergeWindows } from "@/lib/availability";
 import {
   addDays,
-  formatDayLong,
   formatDuration,
   formatHm,
   formatTime,
@@ -323,7 +323,7 @@ export function BookingForm({
           <Select {...register("date")}>
             {dates.map((d) => (
               <option key={d} value={d}>
-                {formatDayLong(fromLocal(d, 0)).replace(/, \d{4}$/, "")}
+                {dayLong(fromLocal(d, 0)).replace(/ \d{4}$/, "")}
               </option>
             ))}
           </Select>
@@ -372,7 +372,7 @@ export function BookingForm({
               {formatTime(startsAt)} – {formatTime(endsAt)}
               <span className="ml-2 text-sm font-normal text-ink-3">{formatDuration(Number(v.duration))}</span>
             </p>
-            <p className="text-sm text-ink-2">{formatDayLong(startsAt)}</p>
+            <p className="text-sm text-ink-2">{dayLong(startsAt)}</p>
             {endsNextDay ? (
               <Badge tone="sage" className="mt-1.5">
                 <Moon className="size-3" /> Ends next day · {formatHm(toLocalParts(endsAt).minuteOfDay)}

@@ -135,7 +135,11 @@ export const EQUIPMENT_CATEGORY_LABELS = {
   audio_interface: "Audio interface",
   speaker: "Speaker",
   amplifier: "Amplifier",
-  cable: "Cable",
+  cable: "Audio cable",
+  instrument_cable: "Instrument cable",
+  adapter: "Adapter",
+  connector: "Connector",
   stand: "Stand",
+  accessory: "Accessory",
   other: "Other",
 } as const;

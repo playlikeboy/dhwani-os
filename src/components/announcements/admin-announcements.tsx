@@ -22,7 +22,7 @@ export type AdminAnnouncement = {
   body: string;
   scope: "club" | "band";
   bandName: string | null;
-  priority: "normal" | "important";
+  priority: "normal" | "important" | "urgent";
   pinned: boolean;
   authorName: string;
   createdAt: string;

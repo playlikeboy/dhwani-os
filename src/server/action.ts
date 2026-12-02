@@ -1,7 +1,9 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { db } from "@/db";
 import type { Actor } from "./actor";
+import { deliverPending } from "./deliver";
 import { AppError, type ActionResult } from "./errors";
 import { rateLimit } from "./rate-limit";
 import { getActor } from "./session";
@@ -27,6 +29,8 @@ export async function run<T>(fn: (actor: Actor) => Promise<T>, opts: Options = {
     if (opts.limit) await rateLimit(db, `${opts.limit.name}:${actor.userId}`, opts.limit.max, opts.limit.windowSeconds);
     const data = await fn(actor);
     for (const p of opts.revalidate ?? []) revalidatePath(p, "layout");
+    // Send any push/email the action queued, after the response is on its way.
+    after(() => deliverPending(db));
     return { ok: true, data, message: opts.message };
   } catch (err) {
     if (err instanceof AppError) return { ok: false, error: err.message, code: err.code, fields: err.fields };

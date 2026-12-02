@@ -1,9 +1,10 @@
 "use client";
+import { dayLong } from "./types";
 import Link from "next/link";
 import { CalendarX2, Lock, Star } from "lucide-react";
 import { Badge, EmptyState } from "@/components/ui/primitives";
 import { Equalizer } from "@/components/music/art";
-import { formatDayLong, formatDuration, formatTime, localDateOf, type LocalDate } from "@/lib/time";
+import { formatDuration, formatTime, localDateOf, type LocalDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { occupies, type ScheduleData } from "./types";
 
@@ -61,7 +62,7 @@ export function AgendaView({ data, from, now }: { data: ScheduleData; from: Loca
     <div className="space-y-6">
       {[...groups.entries()].map(([day, list]) => (
         <section key={day}>
-          <h3 className="label-mono sticky top-0 z-10 mb-2 bg-bg/90 py-1 backdrop-blur">{formatDayLong(list[0]!.at)}</h3>
+          <h3 className="label-mono sticky top-0 z-10 mb-2 bg-bg/90 py-1 backdrop-blur">{dayLong(list[0]!.at)}</h3>
           <ul className="space-y-2">
             {list.map((it) => {
               const live = it.at <= now && it.end > now;

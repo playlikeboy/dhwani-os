@@ -2,8 +2,20 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Executor } from "@/db";
 import { clubMemberships, memberPermissions, notificationPreferences, notifications, rolePermissions } from "@/db/schema";
 import type { Permission } from "@/lib/permissions";
+import { emailsFor, enqueueEmails } from "@/server/email/outbox";
+import type { EmailPayload } from "@/server/email/template";
 
-export type NotificationCategory = "booking" | "band" | "event" | "announcement" | "reminder" | "membership" | "admin";
+export type NotificationCategory =
+  | "booking"
+  | "band"
+  | "event"
+  | "announcement"
+  | "reminder"
+  | "membership"
+  | "admin"
+  | "key"
+  | "equipment"
+  | "meeting";
 
 const PREF_COLUMN = {
   booking: notificationPreferences.bookings,
@@ -11,6 +23,9 @@ const PREF_COLUMN = {
   event: notificationPreferences.events,
   announcement: notificationPreferences.announcements,
   reminder: notificationPreferences.reminders,
+  key: notificationPreferences.keys,
+  equipment: notificationPreferences.equipment,
+  meeting: notificationPreferences.meetings,
 } as const;
 
 export type Notice = {
@@ -23,6 +38,16 @@ export type Notice = {
   dedupeKey?: string;
   /** Never notify the person who caused the event. */
   exceptUserId?: string;
+  /**
+   * Security / mandatory notices (keys handed to you, urgent announcements, removal…):
+   * delivered even when the member muted the category. Use sparingly.
+   */
+  critical?: boolean;
+  /**
+   * Also send an email (queued in the same transaction, delivered by the outbox).
+   * `true` renders a default template from title/body/href.
+   */
+  email?: true | Partial<EmailPayload> & { subject?: string };
 };
 
 /**
@@ -34,7 +59,7 @@ export type Notice = {
 export async function notify(db: Executor, notice: Notice): Promise<void> {
   let ids = [...new Set(notice.userIds)].filter((id) => id !== notice.exceptUserId);
   if (ids.length === 0) return;
-  if (notice.category in PREF_COLUMN) {
+  if (!notice.critical && notice.category in PREF_COLUMN) {
     const col = PREF_COLUMN[notice.category as keyof typeof PREF_COLUMN];
     const muted = await db
       .select({ userId: notificationPreferences.userId })
@@ -57,6 +82,37 @@ export async function notify(db: Executor, notice: Notice): Promise<void> {
       })),
     )
     .onConflictDoNothing();
+
+  if (notice.email) {
+    const extra = notice.email === true ? {} : notice.email;
+    const addresses = await emailsFor(db, ids);
+    const key = notice.dedupeKey ?? `${notice.category}:${notice.title}:${Date.now()}`;
+    await enqueueEmails(
+      db,
+      ids.flatMap((userId) => {
+        const to = addresses.get(userId);
+        if (!to) return [];
+        return [
+          {
+            userId,
+            to,
+            subject: extra.subject ?? notice.title,
+            template: notice.category,
+            dedupeKey: `${key}:${userId}`,
+            payload: {
+              eyebrow: extra.eyebrow ?? notice.category.toUpperCase(),
+              title: extra.title ?? notice.title,
+              body: extra.body ?? notice.body ?? "",
+              details: extra.details,
+              tone: extra.tone,
+              cta: extra.cta ?? (notice.href ? { label: "Open in Dhwani OS", href: notice.href } : undefined),
+              footerNote: extra.footerNote,
+            },
+          },
+        ];
+      }),
+    );
+  }
 }
 
 /** Active members holding a permission (through role or explicit grant). */
