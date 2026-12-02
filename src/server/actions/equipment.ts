@@ -12,6 +12,15 @@ import {
   retireEquipment,
   updateEquipment,
 } from "../services/equipment";
+import {
+  createEquipmentFromReport,
+  linkReportToEquipment,
+  reportIssue,
+  setEquipmentImage,
+  setEquipmentStatus,
+  updateRepairStatus,
+  verifyRepair,
+} from "../services/equipment-reports";
 
 const PATHS = ["/equipment", "/admin/equipment"];
 
@@ -48,4 +57,34 @@ export async function markIssuedAction(id: string) {
 }
 export async function markReturnedAction(id: string) {
   return run((actor) => markReturned(db, actor, id), { revalidate: PATHS, message: "Returned" });
+}
+
+/* ───────────── Issue reports & repairs ───────────── */
+
+const REPORT_PATHS = [...PATHS, "/equipment/[id]"];
+
+export async function reportIssueAction(input: unknown) {
+  return run((actor) => reportIssue(db, actor, input), {
+    revalidate: REPORT_PATHS,
+    message: "Thanks — the repair team has been notified",
+    limit: { name: "gear-report", max: 10, windowSeconds: 600 },
+  });
+}
+export async function updateRepairStatusAction(input: unknown) {
+  return run((actor) => updateRepairStatus(db, actor, input), { revalidate: REPORT_PATHS, message: "Repair updated" });
+}
+export async function verifyRepairAction(input: unknown) {
+  return run((actor) => verifyRepair(db, actor, input), { revalidate: REPORT_PATHS });
+}
+export async function linkReportAction(input: unknown) {
+  return run((actor) => linkReportToEquipment(db, actor, input), { revalidate: REPORT_PATHS, message: "Report linked" });
+}
+export async function createEquipmentFromReportAction(input: unknown) {
+  return run((actor) => createEquipmentFromReport(db, actor, input), { revalidate: REPORT_PATHS, message: "Added to inventory and linked" });
+}
+export async function setEquipmentStatusAction(input: unknown) {
+  return run((actor) => setEquipmentStatus(db, actor, input), { revalidate: REPORT_PATHS, message: "Status updated" });
+}
+export async function setEquipmentImageAction(input: unknown) {
+  return run((actor) => setEquipmentImage(db, actor, input), { revalidate: REPORT_PATHS, message: "Photo saved" });
 }

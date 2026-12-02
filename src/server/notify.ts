@@ -85,11 +85,21 @@ export async function notify(db: Executor, notice: Notice): Promise<void> {
 
   if (notice.email) {
     const extra = notice.email === true ? {} : notice.email;
-    const addresses = await emailsFor(db, ids);
+    // Email honours the member's "Email me too" preference unless the notice is critical.
+    let emailIds = ids;
+    if (!notice.critical) {
+      const optedOut = await db
+        .select({ userId: notificationPreferences.userId })
+        .from(notificationPreferences)
+        .where(and(inArray(notificationPreferences.userId, ids), eq(notificationPreferences.email, false)));
+      const out = new Set(optedOut.map((r) => r.userId));
+      emailIds = ids.filter((id) => !out.has(id));
+    }
+    const addresses = await emailsFor(db, emailIds);
     const key = notice.dedupeKey ?? `${notice.category}:${notice.title}:${Date.now()}`;
     await enqueueEmails(
       db,
-      ids.flatMap((userId) => {
+      emailIds.flatMap((userId) => {
         const to = addresses.get(userId);
         if (!to) return [];
         return [

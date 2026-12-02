@@ -8,12 +8,25 @@ export const createAnnouncementSchema = z
     body: z.string().trim().min(1, "Write the announcement").max(5000),
     scope: z.enum(["club", "band"]).default("club"),
     bandId: z.uuid().nullish(),
-    priority: z.enum(["normal", "important"]).default("normal"),
+    priority: z.enum(["normal", "important", "urgent"]).default("normal"),
     pinned: z.boolean().default(false),
+    /** Club scope only: who receives it. Band scope always targets the band. */
+    audience: z.enum(["all_active", "core_team"]).default("all_active"),
+    /** When it goes live (and alerts go out). Defaults to now. */
+    startsAt: z.coerce.date().nullish(),
+    /** After this it leaves dashboards (stays in history). */
+    expiresAt: z.coerce.date().nullish(),
+    requiresAck: z.boolean().default(false),
+    /** Also email recipients. Urgent announcements are always emailed. */
+    sendEmail: z.boolean().default(false),
   })
   .refine((v) => (v.scope === "band" ? Boolean(v.bandId) : !v.bandId), {
     message: "Band announcements need a band; club announcements must not have one",
     path: ["bandId"],
+  })
+  .refine((v) => !v.expiresAt || v.expiresAt.getTime() > (v.startsAt ?? new Date()).getTime(), {
+    message: "Expiry must be after the start time",
+    path: ["expiresAt"],
   });
 export type CreateAnnouncementInput = z.input<typeof createAnnouncementSchema>;
 
@@ -21,8 +34,10 @@ export const updateAnnouncementSchema = z.object({
   announcementId: z.uuid(),
   title: z.string().trim().min(3).max(140).optional(),
   body: z.string().trim().min(1).max(5000).optional(),
-  priority: z.enum(["normal", "important"]).optional(),
+  priority: z.enum(["normal", "important", "urgent"]).optional(),
   pinned: z.boolean().optional(),
+  expiresAt: z.coerce.date().nullish(),
+  requiresAck: z.boolean().optional(),
 });
 export type UpdateAnnouncementInput = z.input<typeof updateAnnouncementSchema>;
 
@@ -35,6 +50,9 @@ export const notificationPreferencesSchema = z
     events: z.boolean(),
     announcements: z.boolean(),
     reminders: z.boolean(),
+    keys: z.boolean(),
+    equipment: z.boolean(),
+    meetings: z.boolean(),
     push: z.boolean(),
     email: z.boolean(),
   })
@@ -62,7 +80,11 @@ export const EQUIPMENT_CATEGORIES = [
   "speaker",
   "amplifier",
   "cable",
+  "instrument_cable",
+  "adapter",
+  "connector",
   "stand",
+  "accessory",
   "other",
 ] as const;
 export const EQUIPMENT_CONDITIONS = ["new", "good", "fair", "needs_repair", "out_of_service"] as const;

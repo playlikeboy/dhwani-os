@@ -872,7 +872,7 @@ export const notificationPreferences = pgTable("notification_preferences", {
   equipment: boolean("equipment").notNull().default(true),
   meetings: boolean("meetings").notNull().default(true),
   push: boolean("push").notNull().default(false),
-  email: boolean("email").notNull().default(false),
+  email: boolean("email").notNull().default(true),
   updatedAt: updatedAt(),
 });
 

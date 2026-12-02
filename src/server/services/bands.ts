@@ -452,6 +452,7 @@ export async function decideBand(
       body: decision === "approve" ? "Your band is live in discovery. Time to book the room." : `Reason: ${why}`,
       href: decision === "approve" ? bandHref(band) : "/bands",
       dedupeKey: `band-decision:${band.id}`,
+      email: { eyebrow: decision === "approve" ? "Band approved" : "Band not approved", cta: { label: "Open Dhwani", href: decision === "approve" ? bandHref(band) : "/bands" } },
     });
   });
 }
@@ -480,6 +481,9 @@ export async function suspendBand(db: DB, actor: Actor, bandId: string, reason: 
       title: `${band.name} has been suspended`,
       body: `Reason: ${why}`,
       href: bandHref(band),
+      dedupeKey: `band-suspended:${band.id}:${Date.now()}`,
+      critical: true,
+      email: { eyebrow: "Band suspended", tone: "important" },
     });
   });
 }
@@ -774,6 +778,7 @@ export async function inviteMember(db: DB, actor: Actor, bandId: string, input: 
       body: data.message ?? `${actor.displayName} wants you in the band.`,
       href: bandHref(band),
       dedupeKey: `band-invite:${inv!.id}`,
+      email: { eyebrow: "Band invitation", cta: { label: "See the invitation", href: bandHref(band) } },
     });
     return { outcome: "invited" as const };
   });
@@ -821,6 +826,7 @@ export async function decideJoinRequest(
         body: `${actor.displayName} accepted your request to join.`,
         href: bandHref(band),
         dedupeKey: `band-joined:${band.id}:${req.id}`,
+        email: { eyebrow: "Join request accepted" },
       });
       await notify(tx, {
         userIds: (await activeMembers(tx, band.id)).map((m) => m.userId).filter((id) => id !== req.userId),
@@ -1027,6 +1033,7 @@ export async function requestToJoin(db: DB, actor: Actor, bandId: string, input:
       body: data.message ?? undefined,
       href: bandHref(band),
       dedupeKey: `band-join-request:${req!.id}`,
+      email: { eyebrow: "Join request", cta: { label: "Review request", href: bandHref(band) } },
     });
     return { outcome: "requested" as const };
   });

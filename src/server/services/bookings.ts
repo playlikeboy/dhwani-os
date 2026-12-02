@@ -535,6 +535,21 @@ export async function cancelBooking(
       href: `/bookings/${booking.id}`,
       dedupeKey: `booking-cancelled:${booking.id}`,
       exceptUserId: actor.userId,
+      // Members cancelling their own sessions only need the in-app ping; admin cancellations are emailed.
+      ...(asMember
+        ? {}
+        : {
+            email: {
+              eyebrow: "Booking cancelled",
+              tone: "important" as const,
+              details: [
+                { label: "Session", value: booking.title },
+                { label: "When", value: formatRange(booking.startsAt, booking.endsAt) },
+                ...(why ? [{ label: "Reason", value: why }] : []),
+              ],
+              cta: { label: "Book another slot", href: "/calendar" },
+            },
+          }),
     });
     if (!asMember) {
       await audit(tx, {
@@ -586,6 +601,16 @@ export async function decideBooking(
       href: `/bookings/${booking.id}`,
       dedupeKey: `booking-decided:${booking.id}`,
       exceptUserId: actor.userId,
+      email: {
+        eyebrow: decision === "approve" ? "Booking approved" : "Booking declined",
+        tone: decision === "approve" ? "normal" : "important",
+        details: [
+          { label: "Session", value: booking.title },
+          { label: "When", value: formatRange(booking.startsAt, booking.endsAt) },
+          ...(why ? [{ label: "Note", value: why }] : []),
+        ],
+        cta: { label: "View booking", href: `/bookings/${booking.id}` },
+      },
     });
     await audit(tx, {
       actorId: actor.userId,
@@ -680,6 +705,20 @@ export async function modifyBooking(
         href: `/bookings/${booking.id}`,
         dedupeKey: `booking-modified:${booking.id}:${iso(start)}:${iso(end)}:${updated!.title}`,
         exceptUserId: actor.userId,
+        ...(timeChanged
+          ? {
+              email: {
+                eyebrow: "Session rescheduled",
+                tone: "important" as const,
+                details: [
+                  { label: "Session", value: updated!.title },
+                  { label: "New time", value: formatRange(start, end) },
+                  { label: "Was", value: formatRange(booking.startsAt, booking.endsAt) },
+                ],
+                cta: { label: "View booking", href: `/bookings/${booking.id}` },
+              },
+            }
+          : {}),
       });
       return updated!;
     });

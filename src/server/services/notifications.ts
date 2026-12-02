@@ -85,6 +85,9 @@ export type NotificationPreferences = {
   events: boolean;
   announcements: boolean;
   reminders: boolean;
+  keys: boolean;
+  equipment: boolean;
+  meetings: boolean;
   push: boolean;
   email: boolean;
 };
@@ -95,15 +98,18 @@ const DEFAULT_PREFS: NotificationPreferences = {
   events: true,
   announcements: true,
   reminders: true,
+  keys: true,
+  equipment: true,
+  meetings: true,
   push: false,
-  email: false,
+  email: true,
 };
 
 export async function getPreferences(db: Executor, userId: string): Promise<NotificationPreferences> {
   const [row] = await db.select().from(notificationPreferences).where(eq(notificationPreferences.userId, userId));
   if (!row) return { ...DEFAULT_PREFS };
-  const { bookings: b, bands, events, announcements, reminders, push, email } = row;
-  return { bookings: b, bands, events, announcements, reminders, push, email };
+  const { bookings: b, bands, events, announcements, reminders, keys, equipment, meetings, push, email } = row;
+  return { bookings: b, bands, events, announcements, reminders, keys, equipment, meetings, push, email };
 }
 
 export async function updatePreferences(db: Executor, userId: string, input: unknown): Promise<NotificationPreferences> {
@@ -201,4 +207,28 @@ export async function sendBookingReminders(db: DB, now = new Date()): Promise<nu
     created += (await count()) - before;
   }
   return created;
+}
+
+/* ───────────────────────────── Bell ───────────────────────────── */
+
+export type NotificationSummary = {
+  unread: number;
+  items: Array<Omit<NotificationItem, "readAt" | "createdAt"> & { readAt: string | null; createdAt: string }>;
+};
+
+/** Unread count for the signed-in member (bell badge). */
+export const getUnreadCount = unreadCount;
+
+/** Everything the nav bell needs in one round trip. */
+export async function getNotificationSummary(db: Executor, userId: string, limit = 8): Promise<NotificationSummary> {
+  const [unread, items] = await Promise.all([unreadCount(db, userId), listNotifications(db, userId, { limit })]);
+  return {
+    unread,
+    items: items.map((n) => ({
+      ...n,
+      body: n.body && n.body.length > 140 ? `${n.body.slice(0, 137)}…` : n.body,
+      readAt: n.readAt ? n.readAt.toISOString() : null,
+      createdAt: n.createdAt.toISOString(),
+    })),
+  };
 }

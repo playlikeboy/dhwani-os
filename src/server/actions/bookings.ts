@@ -22,6 +22,7 @@ import {
   setAttendance,
 } from "../services/bookings";
 import { getCalendarEvents } from "../services/events";
+import { meetingsAsCalendarEvents } from "../services/meetings";
 import {
   cancelRoomBlock,
   createRoomBlock,
@@ -189,11 +190,12 @@ export async function getScheduleAction(range: { from: string | Date; to: string
     async (actor) => {
       const parsed = rangeSchema.safeParse(range);
       if (!parsed.success) throw invalid("Invalid date range.");
-      const [schedule, events] = await Promise.all([
+      const [schedule, events, meetings] = await Promise.all([
         getSchedule(db, actor, parsed.data),
         getCalendarEvents(db, parsed.data),
+        meetingsAsCalendarEvents(db, actor, parsed.data),
       ]);
-      return { ...schedule, events };
+      return { ...schedule, events: [...events, ...meetings] };
     },
     { limit: { name: "schedule-read", max: 240, windowSeconds: 600 } },
   );

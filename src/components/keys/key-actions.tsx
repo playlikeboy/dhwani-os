@@ -19,6 +19,7 @@ import {
 } from "@/server/actions/keys";
 import type { KeyPerson } from "@/server/services/keys";
 import { KeyGlyph } from "./key-visuals";
+import { markMeaningfulMoment } from "@/components/notifications/push-prompt";
 
 type KeyRef = { id: string; name: string; version: number; holder: KeyPerson | null };
 
@@ -73,6 +74,7 @@ export function ClaimKeysButton({ k, me, className, size = "lg" }: { k: KeyRef; 
                 });
                 if (r.ok) {
                   haptic([10, 40, 18]);
+                  markMeaningfulMoment();
                   setOpen(false);
                   setNote("");
                   setBurst(true);

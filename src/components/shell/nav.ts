@@ -19,6 +19,7 @@ import {
   DoorOpen,
   Trophy,
   KeyRound,
+  Mail,
   type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
@@ -57,6 +58,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/events", label: "Events", icon: PartyPopper, permission: "events.manage" },
   { href: "/admin/equipment", label: "Equipment", icon: Speaker, permission: "equipment.manage" },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone, permission: "announcements.manage" },
+  { href: "/admin/email-log", label: "Email log", icon: Mail, permission: "communications.send" },
   { href: "/admin/analytics", label: "Analytics", icon: Activity, permission: "analytics.view" },
   { href: "/admin/moderation", label: "Moderation", icon: ShieldAlert, permission: "members.moderate" },
   { href: "/admin/roles", label: "Roles & admins", icon: SlidersHorizontal, permission: "roles.manage" },

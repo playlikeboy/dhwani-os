@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import type { Permission } from "@/lib/permissions";
 import type { KeyChip } from "@/server/services/keys";
 import { KeyStrip } from "@/components/keys/key-strip";
+import { NotificationBell } from "@/components/notifications/bell";
 
 export type ShellUser = {
   name: string;
@@ -149,23 +150,6 @@ function UserMenu({ user, compact }: { user: ShellUser; compact?: boolean }) {
   );
 }
 
-function BellLink({ unread }: { unread: number }) {
-  return (
-    <Link
-      href="/notifications"
-      className="relative flex size-10 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
-      aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-    >
-      <Bell className={cn("size-[19px]", unread > 0 && "origin-top animate-[hit_1.6s_ease-in-out_2]")} />
-      {unread > 0 ? (
-        <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold leading-4 text-coral-ink">
-          {unread > 9 ? "9+" : unread}
-        </span>
-      ) : null}
-    </Link>
-  );
-}
-
 export function AppShell({ user, mode, children }: { user: ShellUser; mode: "member" | "admin"; children: React.ReactNode }) {
   const pathname = usePathname();
   const nav = mode === "admin" ? ADMIN_NAV.filter((i) => !i.permission || user.permissions.includes(i.permission)) : MEMBER_NAV;
@@ -212,7 +196,7 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
             <div className="min-w-0 flex-1">
               <UserMenu user={user} />
             </div>
-            <BellLink unread={user.unread} />
+            <NotificationBell />
           </div>
         </div>
       </aside>
@@ -239,7 +223,7 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
                   </Link>
                 </Button>
               ) : null}
-              <BellLink unread={user.unread} />
+              <NotificationBell />
               <UserMenu user={user} compact />
             </div>
           </div>

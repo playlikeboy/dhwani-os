@@ -36,6 +36,13 @@
       "when": 1796189187784,
       "tag": "0004_keys_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796190043960,
+      "tag": "0005_email_pref_default",
+      "breakpoints": true
     }
   ]
 }

@@ -635,6 +635,8 @@ export async function approveMember(db: DB, actor: Actor, userId: string) {
       body: "Your membership was approved. Book the room, find a band, make some noise.",
       href: "/dashboard",
       dedupeKey: `membership-approved:${userId}:${now.getTime()}`,
+      critical: true,
+      email: { eyebrow: "Membership approved", cta: { label: "Open Dhwani OS", href: "/dashboard" } },
     });
     return { status: "active" as const };
   });
@@ -664,6 +666,9 @@ export async function rejectMember(db: DB, actor: Actor, userId: string, input: 
       title: "Membership application not approved",
       body: reason,
       href: "/pending-approval",
+      dedupeKey: `membership-rejected:${userId}:${Date.now()}`,
+      critical: true,
+      email: { eyebrow: "Membership", tone: "important", cta: { label: "View status", href: "/pending-approval" } },
     });
     return { status: "rejected" as const };
   });
@@ -722,6 +727,9 @@ async function restrict(
       title: type === "suspension" ? "Your membership is suspended" : "Your music room access is revoked",
       body: `${untilText(endsAt)[0]!.toUpperCase()}${untilText(endsAt).slice(1)}. Reason: ${data.reason}`,
       href: type === "suspension" ? "/pending-approval" : "/bookings",
+      dedupeKey: `moderation:${action!.id}`,
+      critical: true,
+      email: { eyebrow: type === "suspension" ? "Membership suspended" : "Room access revoked", tone: "urgent" },
     });
     return { actionId: action!.id, endsAt, cancelledBookings };
   });
@@ -958,6 +966,9 @@ export async function removeMember(db: DB, actor: Actor, userId: string, input: 
       title: "You have been removed from the club",
       body: reason,
       href: "/pending-approval",
+      dedupeKey: `moderation:${action!.id}`,
+      critical: true,
+      email: { eyebrow: "Membership", tone: "urgent", cta: undefined },
     });
     return { actionId: action!.id, cancelledBookings, bandsLeft };
   });
@@ -994,6 +1005,9 @@ export async function reinstateMember(db: DB, actor: Actor, userId: string, inpu
       title: "Welcome back to Dhwani",
       body: "Your membership has been reinstated.",
       href: "/dashboard",
+      dedupeKey: `membership-reinstated:${userId}:${Date.now()}`,
+      critical: true,
+      email: { eyebrow: "Membership reinstated" },
     });
     return { status: "active" as const };
   });
@@ -1040,6 +1054,10 @@ export async function setMemberRole(db: DB, actor: Actor, userId: string, input:
           ? "You have new responsibilities in Dhwani OS."
           : "Your administrative access has changed.",
       href: ROLE_RANK[role] > 0 ? "/admin" : "/dashboard",
+      dedupeKey: `role-changed:${userId}:${role}:${Date.now()}`,
+      // Access changes are security-relevant: always delivered, always emailed.
+      critical: true,
+      email: { eyebrow: "Account access changed", tone: "important" },
     });
     return { from: target.role, to: role };
   });

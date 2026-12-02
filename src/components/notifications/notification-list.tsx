@@ -2,24 +2,15 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  Bell,
-  CalendarClock,
-  CalendarDays,
-  CheckCheck,
-  Guitar,
-  Megaphone,
-  PartyPopper,
-  ShieldCheck,
-  UserCheck,
-  type LucideIcon,
-} from "lucide-react";
+import { CheckCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { markReadAction } from "@/server/actions/notifications";
 import { play } from "@/lib/sound";
 import { relativeTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { refreshNotificationBells } from "./bell";
+import { categoryIcon } from "./category-icons";
 
 export type NotificationView = {
   id: string;
@@ -31,15 +22,7 @@ export type NotificationView = {
   createdAt: string;
 };
 
-const ICONS: Record<string, { icon: LucideIcon; tone: string }> = {
-  booking: { icon: CalendarDays, tone: "bg-lime/20 text-lime-text" },
-  reminder: { icon: CalendarClock, tone: "bg-amber/15 text-amber" },
-  band: { icon: Guitar, tone: "bg-sage/20 text-sage" },
-  event: { icon: PartyPopper, tone: "bg-coral/15 text-coral" },
-  announcement: { icon: Megaphone, tone: "bg-coral/15 text-coral" },
-  membership: { icon: UserCheck, tone: "bg-lime/20 text-lime-text" },
-  admin: { icon: ShieldCheck, tone: "bg-surface-3 text-ink" },
-};
+
 
 function groupOf(iso: string, now: Date): "Today" | "This week" | "Earlier" {
   const d = new Date(iso);
@@ -60,6 +43,7 @@ export function NotificationList({ items }: { items: NotificationView[] }) {
     const prev = list;
     setList((l) => l.map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })));
     const res = await markReadAction();
+    refreshNotificationBells();
     if (!res.ok) {
       setList(prev);
       toast.error(res.error);
@@ -72,7 +56,7 @@ export function NotificationList({ items }: { items: NotificationView[] }) {
   const open = async (n: NotificationView) => {
     if (!n.readAt) {
       setList((l) => l.map((x) => (x.id === n.id ? { ...x, readAt: new Date().toISOString() } : x)));
-      void markReadAction([n.id]);
+      void markReadAction([n.id]).then(refreshNotificationBells);
     }
     if (n.href) router.push(n.href);
     else router.refresh();
@@ -107,7 +91,7 @@ export function NotificationList({ items }: { items: NotificationView[] }) {
             <ul className="overflow-hidden rounded-[1.25rem] border border-line bg-surface">
               <AnimatePresence initial={false}>
                 {rows.map((n, i) => {
-                  const meta = ICONS[n.category] ?? { icon: Bell, tone: "bg-surface-3 text-ink-2" };
+                  const meta = categoryIcon(n.category);
                   const Icon = meta.icon;
                   return (
                     <motion.li

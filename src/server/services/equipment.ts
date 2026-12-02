@@ -192,6 +192,10 @@ export type EquipmentItem = {
   notes: string | null;
   isActive: boolean;
   requestable: boolean;
+  /** Public traffic light: working | damaged | under_repair | unknown. */
+  status: EquipmentRow["status"];
+  statusUpdatedAt: Date;
+  lastVerifiedAt: Date | null;
 };
 
 const itemColumns = {
@@ -206,12 +210,25 @@ const itemColumns = {
   storageLocation: equipment.storageLocation,
   notes: equipment.notes,
   isActive: equipment.isActive,
+  status: equipment.status,
+  statusUpdatedAt: equipment.statusUpdatedAt,
+  lastVerifiedAt: equipment.lastVerifiedAt,
+  imageUploadId: equipment.imageUploadId,
 };
 
-function toItem(r: Omit<EquipmentItem, "available" | "requestable"> & { committed: number }): EquipmentItem {
-  const { committed, ...rest } = r;
+function toItem(
+  r: Omit<EquipmentItem, "available" | "requestable"> & { committed: number; imageUploadId: string | null },
+): EquipmentItem {
+  const { committed, imageUploadId, ...rest } = r;
   const available = Math.max(0, r.quantity - committed);
-  return { ...rest, available, requestable: r.isActive && r.condition !== "out_of_service" && available > 0 };
+  // Damaged or in-repair gear can't be handed out, whatever its stock says.
+  const usable = r.status !== "damaged" && r.status !== "under_repair";
+  return {
+    ...rest,
+    imageUrl: imageUploadId ? `/api/uploads/${imageUploadId}` : r.imageUrl,
+    available,
+    requestable: r.isActive && r.condition !== "out_of_service" && usable && available > 0,
+  };
 }
 
 /** Members see items in circulation; inventory managers also see retired ones. */
@@ -273,6 +290,7 @@ export async function requestEquipment(db: DB, actor: Actor, input: unknown): Pr
     const item = await lockItem(tx, data.equipmentId);
     if (!item.isActive) throw conflict("This item has been retired from the inventory.");
     if (item.condition === "out_of_service") throw conflict("This item is out of service right now.");
+    if (item.status === "damaged" || item.status === "under_repair") throw conflict("This item is damaged or being repaired — it can't be requested right now.");
 
     if (data.bookingId) {
       const [b] = await tx

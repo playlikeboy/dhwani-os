@@ -1,26 +1,37 @@
 "use client";
 import * as React from "react";
 import { useTheme } from "next-themes";
-import { BellRing, Monitor, Moon, Music2, Sun, Vibrate } from "lucide-react";
+import { BellRing, Monitor, Moon, Music2, ShieldAlert, Sun, Vibrate } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Segmented, SwitchRow } from "@/components/ui/form";
 import { Equalizer } from "@/components/music/art";
-import {
-  deletePushSubscriptionAction,
-  savePushSubscriptionAction,
-  updatePreferencesAction,
-} from "@/server/actions/notifications";
+import { updatePreferencesAction } from "@/server/actions/notifications";
+import { disablePush, enablePush, pushSupport } from "@/lib/push-client";
 import { updatePrivacyAction } from "@/server/actions/profile";
 import { hapticsEnabled, haptic, play, setHapticsEnabled, setSoundEnabled, soundEnabled } from "@/lib/sound";
 
-type Prefs = { bookings: boolean; bands: boolean; events: boolean; announcements: boolean; reminders: boolean; push: boolean; email: boolean };
+type Prefs = {
+  bookings: boolean;
+  bands: boolean;
+  events: boolean;
+  announcements: boolean;
+  reminders: boolean;
+  keys: boolean;
+  equipment: boolean;
+  meetings: boolean;
+  push: boolean;
+  email: boolean;
+};
 
 const CATEGORY_ROWS: Array<{ key: keyof Prefs; label: string; description: string }> = [
+  { key: "keys", label: "Music room keys", description: "Key handovers, missing or recovered keys" },
   { key: "bookings", label: "Bookings", description: "Approvals, cancellations and changes to your sessions" },
   { key: "reminders", label: "Session reminders", description: "A nudge before your booked slot starts" },
+  { key: "meetings", label: "Meetings", description: "Club meetings you're invited to, changes and reminders" },
   { key: "bands", label: "Bands", description: "Invites, join requests and band updates" },
   { key: "events", label: "Events", description: "New gigs, jams and workshops" },
+  { key: "equipment", label: "Equipment", description: "Damage reports and repairs on gear" },
   { key: "announcements", label: "Announcements", description: "Club-wide and band notices" },
 ];
 
@@ -41,17 +52,21 @@ export function NotificationPrefsPanel({ initial }: { initial: Prefs }) {
       {CATEGORY_ROWS.map((r) => (
         <SwitchRow key={r.key} label={r.label} description={r.description} checked={prefs[r.key]} onCheckedChange={(v) => set(r.key, v)} />
       ))}
-      <p className="pt-3 text-xs text-ink-3">Membership decisions and admin notices are always delivered.</p>
+      <SwitchRow
+        label="Email me too"
+        description="Also email important updates in the categories above (booking decisions, band invites, meetings)."
+        checked={prefs.email}
+        onCheckedChange={(v) => set("email", v)}
+      />
+      <div className="flex gap-2.5 pt-3 text-xs text-ink-3">
+        <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-coral" aria-hidden />
+        <p>
+          Some notices always reach you, in the app and by email, even with a category off: keys handed to you,
+          missing keys, urgent announcements, and decisions about your membership.
+        </p>
+      </div>
     </div>
   );
-}
-
-function urlBase64ToUint8Array(base64: string) {
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-  const raw = atob((base64 + padding).replace(/-/g, "+").replace(/_/g, "/"));
-  const out = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
 }
 
 export function PushPanel({ vapidKey, subscribed }: { vapidKey: string | null; subscribed: boolean }) {
@@ -60,37 +75,20 @@ export function PushPanel({ vapidKey, subscribed }: { vapidKey: string | null; s
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const standalone = window.matchMedia("(display-mode: standalone)").matches;
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-      setState(ios && !standalone ? "ios-install" : "unsupported");
-      return;
-    }
-    if (Notification.permission === "denied") {
-      setState("denied");
-      return;
-    }
-    setState("ready");
+    const s = pushSupport();
+    setState(s === "default" || s === "granted" ? "ready" : s);
   }, []);
 
   const enable = async () => {
     if (!vapidKey) return;
     setBusy(true);
     try {
-      const perm = await Notification.requestPermission();
+      const perm = await enablePush(vapidKey);
       if (perm !== "granted") {
         setState(perm === "denied" ? "denied" : "ready");
         toast.error("Notifications permission wasn’t granted.");
         return;
       }
-      const reg = (await navigator.serviceWorker.getRegistration()) ?? (await navigator.serviceWorker.register("/sw.js"));
-      await navigator.serviceWorker.ready;
-      const sub =
-        (await reg.pushManager.getSubscription()) ??
-        (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidKey) }));
-      const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-      const res = await savePushSubscriptionAction({ endpoint: json.endpoint, keys: json.keys });
-      if (!res.ok) throw new Error(res.error);
       setOn(true);
       play("success");
       haptic([10, 40, 10]);
@@ -106,14 +104,7 @@ export function PushPanel({ vapidKey, subscribed }: { vapidKey: string | null; s
   const disable = async () => {
     setBusy(true);
     try {
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sub = await reg?.pushManager.getSubscription();
-      if (sub) {
-        await deletePushSubscriptionAction(sub.endpoint);
-        await sub.unsubscribe();
-      } else {
-        await updatePreferencesAction({ push: false });
-      }
+      await disablePush();
       setOn(false);
       toast.success("Push notifications off for this device");
     } finally {
@@ -123,8 +114,8 @@ export function PushPanel({ vapidKey, subscribed }: { vapidKey: string | null; s
 
   let message: string | null = null;
   if (!vapidKey) message = "Push isn’t configured on this server yet (VAPID keys missing). In-app notifications still work.";
-  else if (state === "unsupported") message = "This browser doesn’t support push notifications.";
-  else if (state === "ios-install") message = "On iPhone, install Dhwani to your Home Screen first (Share → Add to Home Screen), then enable push here.";
+  else if (state === "unsupported") message = "This browser doesn’t support push notifications. You’ll still see everything in the bell.";
+  else if (state === "ios-install") message = "On iPhone/iPad (iOS 16.4+), install Dhwani to your Home Screen first (Share → Add to Home Screen), open it from there, then enable push.";
   else if (state === "denied") message = "Notifications are blocked for this site. Allow them in your browser settings, then come back.";
 
   return (
@@ -135,7 +126,10 @@ export function PushPanel({ vapidKey, subscribed }: { vapidKey: string | null; s
         </span>
         <div>
           <p className="text-sm font-semibold">Push notifications {on ? <span className="text-lime-text">· on</span> : null}</p>
-          <p className="text-xs text-ink-3">{message ?? "Get reminders and invites on this device even when Dhwani is closed."}</p>
+          <p className="text-xs text-ink-3">
+            {message ??
+              "Get key handovers, booking decisions and meeting reminders on this device. Delivery when the app is closed depends on your phone or browser."}
+          </p>
         </div>
       </div>
       {!message ? (

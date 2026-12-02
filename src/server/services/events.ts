@@ -209,6 +209,17 @@ export async function publishEvent(db: DB, actor: Actor, eventId: string): Promi
       href: `/events/${ev.slug}`,
       dedupeKey: `event-published:${ev.id}`,
       exceptUserId: actor.userId,
+      email: {
+        eyebrow: "New club event",
+        details: [
+          { label: "Where", value: ev.venue },
+          {
+            label: "When",
+            value: ev.startsAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
+          },
+        ],
+        cta: { label: "RSVP", href: `/events/${ev.slug}` },
+      },
     });
   });
 }
@@ -243,6 +254,7 @@ export async function cancelEvent(db: DB, actor: Actor, eventId: string, reason?
         href: `/events/${ev.slug}`,
         dedupeKey: `event-cancelled:${ev.id}`,
         exceptUserId: actor.userId,
+        email: { eyebrow: "Event cancelled", tone: "important" },
       });
     },
     why || undefined,
