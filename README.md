@@ -9,6 +9,12 @@
   The digital home of <a href="https://dhwanibitmesra.in">Dhwani — the Music Society of BIT Mesra</a> (est. 1998).
 </p>
 
+<p align="center"><a href="https://dhwani-os.campusloop.space"><b>dhwani-os.campusloop.space</b></a></p>
+
+> **New:** live music-room **key tracking** (who has the keys, parcel-style handover history, recipient confirmation),
+> **equipment status & repairs** with photo reports, **meetings** with RSVP and reminders, **bulk email**,
+> urgent announcements, and **email one-time-code sign-in** via Cloudflare Email Service. See [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md#update--keys-equipment-notifications-meetings-communications).
+
 ---
 
 Dhwani OS is an installable web app (PWA) for running a college music club. It covers:
