@@ -67,7 +67,8 @@ export async function loadActor(db: Executor, userId: string, now = new Date()):
       and(
         eq(moderationActions.userId, userId),
         isNull(moderationActions.reversedAt),
-        lte(moderationActions.startsAt, now),
+        // 2-minute tolerance: starts_at defaults to the DB clock, `now` is the app clock.
+        lte(moderationActions.startsAt, new Date(now.getTime() + 120_000)),
         or(isNull(moderationActions.endsAt), gt(moderationActions.endsAt, now)),
       ),
     );

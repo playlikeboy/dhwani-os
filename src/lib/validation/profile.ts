@@ -14,6 +14,18 @@ export const profileSchema = z.object({
     .refine((v) => v === "" || z.email().safeParse(v).success, "Enter a valid email")
     .optional()
     .default(""),
+  rollNo: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(3, "Enter your roll number")
+    .max(30)
+    .regex(/^[A-Z0-9][A-Z0-9/\-. ]*$/, "Use letters, digits, / and - only"),
+  entryYear: z.coerce
+    .number()
+    .int()
+    .min(1990, "Enter the year you joined college")
+    .max(new Date().getFullYear() + 1, "That year is in the future"),
   academicYear: z.coerce.number().int().min(1).max(6),
   department: z.string().trim().min(2, "Select your department").max(80),
   primaryRole: z.enum(MUSICAL_ROLES),

@@ -15,6 +15,13 @@
       "when": 1796187455304,
       "tag": "0001_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796187853839,
+      "tag": "0002_profile_roll_entry",
+      "breakpoints": true
     }
   ]
 }

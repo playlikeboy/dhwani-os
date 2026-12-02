@@ -199,6 +199,10 @@ export const userProfiles = pgTable(
     displayName: text("display_name").notNull(),
     avatarUrl: text("avatar_url"),
     collegeEmail: text("college_email"),
+    /** College roll number, e.g. BTECH/10066/23. Admin-visible only. */
+    rollNo: text("roll_no"),
+    /** Calendar year of joining college; shown as a batch badge (2024 → "K24"). */
+    entryYear: integer("entry_year"),
     academicYear: integer("academic_year"),
     department: text("department"),
     primaryRole: musicalRole("primary_role").notNull(),
@@ -216,6 +220,11 @@ export const userProfiles = pgTable(
   },
   (t) => [
     check("academic_year_range", sql`${t.academicYear} IS NULL OR ${t.academicYear} BETWEEN 1 AND 6`),
+    check("entry_year_range", sql`${t.entryYear} IS NULL OR ${t.entryYear} BETWEEN 1990 AND 2100`),
+    uniqueIndex("user_profiles_roll_no_unique")
+      .on(sql`upper(${t.rollNo})`)
+      .where(sql`${t.rollNo} IS NOT NULL`),
+    index("user_profiles_entry_year_idx").on(t.entryYear),
     index("user_profiles_primary_role_idx").on(t.primaryRole),
   ],
 );

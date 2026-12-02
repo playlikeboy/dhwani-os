@@ -4,7 +4,7 @@ import { clubMemberships, notificationPreferences, userProfiles, users } from "@
 import { env } from "@/lib/env";
 import { privacySchema, profileSchema } from "@/lib/validation/profile";
 import { audit } from "../audit";
-import { conflict, invalid, notFound } from "../errors";
+import { conflict, invalid, notFound, pgCode, pgConstraint } from "../errors";
 import { notify, usersWithPermission } from "../notify";
 import { getSettings } from "../settings";
 
@@ -42,6 +42,18 @@ export async function syncBootstrapAdmin(db: Executor, userId: string): Promise<
   });
 }
 
+/** Translate the roll-number unique index into a field error. */
+async function guardRollNo<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (pgCode(err) === "23505" && pgConstraint(err) === "user_profiles_roll_no_unique") {
+      throw invalid("That roll number is already registered.", { rollNo: "Already registered to another member" });
+    }
+    throw err;
+  }
+}
+
 /** Create the profile + membership application for a freshly signed-in Google user. */
 export async function completeOnboarding(db: DB, userId: string, input: unknown) {
   const parsed = profileSchema.safeParse(input);
@@ -51,7 +63,7 @@ export async function completeOnboarding(db: DB, userId: string, input: unknown)
     throw invalid("Please check the highlighted fields.", fields);
   }
   const data = parsed.data;
-  return db.transaction(async (tx) => {
+  return guardRollNo(() => db.transaction(async (tx) => {
     const [user] = await tx.select().from(users).where(eq(users.id, userId));
     if (!user) throw notFound("Account");
     const [existing] = await tx.select().from(clubMemberships).where(eq(clubMemberships.userId, userId));
@@ -68,6 +80,8 @@ export async function completeOnboarding(db: DB, userId: string, input: unknown)
       displayName: data.displayName,
       avatarUrl: user.image,
       collegeEmail: data.collegeEmail || null,
+      rollNo: data.rollNo,
+      entryYear: data.entryYear,
       academicYear: data.academicYear,
       department: data.department,
       primaryRole: data.primaryRole,
@@ -105,7 +119,7 @@ export async function completeOnboarding(db: DB, userId: string, input: unknown)
       });
     }
     return { status: autoApprove ? ("active" as const) : ("pending" as const) };
-  });
+  }));
 }
 
 export async function updateProfile(db: DB, userId: string, input: unknown) {
@@ -116,12 +130,14 @@ export async function updateProfile(db: DB, userId: string, input: unknown) {
     throw invalid("Please check the highlighted fields.", fields);
   }
   const d = parsed.data;
-  const res = await db
+  const res = await guardRollNo(() => db
     .update(userProfiles)
     .set({
       fullName: d.fullName,
       displayName: d.displayName,
       collegeEmail: d.collegeEmail || null,
+      rollNo: d.rollNo,
+      entryYear: d.entryYear,
       academicYear: d.academicYear,
       department: d.department,
       primaryRole: d.primaryRole,
@@ -133,7 +149,7 @@ export async function updateProfile(db: DB, userId: string, input: unknown) {
       lookingForBand: d.lookingForBand,
     })
     .where(eq(userProfiles.userId, userId))
-    .returning({ userId: userProfiles.userId });
+    .returning({ userId: userProfiles.userId }));
   if (res.length === 0) throw notFound("Profile");
 }
 
