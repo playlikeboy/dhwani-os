@@ -1,8 +1,13 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { and, eq } from "drizzle-orm";
+import { emailOTP } from "better-auth/plugins";
+import { sendOtpEmail } from "@/server/email/otp";
+import { and, eq, ne } from "drizzle-orm";
+
+/** email → user id of accounts that were unverified when an OTP sign-in started. */
+const unverifiedAtOtp = new Map<string, string>();
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "./env";
@@ -50,6 +55,8 @@ export const auth = betterAuth({
     customRules: {
       "/sign-in/email": { window: 300, max: 8 },
       "/sign-up/email": { window: 3600, max: 5 },
+      "/email-otp/send-verification-otp": { window: 600, max: 4 },
+      "/sign-in/email-otp": { window: 600, max: 8 },
     },
   },
   databaseHooks: {
@@ -82,7 +89,46 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [nextCookies()],
+  hooks: {
+    /**
+     * Anti account-pre-hijacking for OTP: a password registered for an address that was
+     * never verified is discarded once the real owner proves the inbox with a valid code.
+     * `before` notes unverified accounts; `after` acts only if the sign-in succeeded.
+     */
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email-otp") return;
+      const email = String((ctx.body as { email?: string } | undefined)?.email ?? "").toLowerCase();
+      if (!email) return;
+      const [u] = await db.select({ id: schema.users.id, verified: schema.users.emailVerified }).from(schema.users).where(eq(schema.users.email, email));
+      if (u && !u.verified) unverifiedAtOtp.set(email, u.id);
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email-otp") return;
+      const email = String((ctx.body as { email?: string } | undefined)?.email ?? "").toLowerCase();
+      const userId = unverifiedAtOtp.get(email);
+      unverifiedAtOtp.delete(email);
+      const session = ctx.context.newSession;
+      if (!userId || !session || session.user.id !== userId) return;
+      await db.delete(schema.accounts).where(and(eq(schema.accounts.userId, userId), eq(schema.accounts.providerId, "credential")));
+      await db
+        .delete(schema.sessions)
+        .where(and(eq(schema.sessions.userId, userId), ne(schema.sessions.id, session.session.id)));
+    }),
+  },
+  plugins: [
+    // Passwordless sign-in: 6-digit code by email (Cloudflare Email Service). Codes are
+    // stored hashed, expire in 10 minutes and allow 3 attempts.
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 600,
+      allowedAttempts: 3,
+      storeOTP: "hashed",
+      sendVerificationOTP: async ({ email, otp, type }) => {
+        await sendOtpEmail(email, otp, type);
+      },
+    }),
+    nextCookies(),
+  ],
 });
 
 export type AuthSession = typeof auth.$Infer.Session;

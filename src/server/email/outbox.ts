@@ -44,11 +44,70 @@ export async function emailsFor(db: Executor, userIds: string[]): Promise<Map<st
   return new Map(rows.map((r) => [r.id, r.email]));
 }
 
-export function emailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+/** Which transactional email provider is configured (server env only). */
+export function emailProvider(): "cloudflare" | "resend" | null {
+  if (!process.env.EMAIL_FROM) return null;
+  if (process.env.CLOUDFLARE_EMAIL_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) return "cloudflare";
+  if (process.env.RESEND_API_KEY) return "resend";
+  return null;
 }
 
-type SendResult = { ok: true; id: string } | { ok: false; error: string; retryable: boolean };
+export function emailConfigured(): boolean {
+  return emailProvider() !== null;
+}
+
+export type SendResult = { ok: true; id: string } | { ok: false; error: string; retryable: boolean };
+
+/** Parse `Name <addr@x>` into Cloudflare's {email, name} form. */
+function parseFrom(from: string): string | { email: string; name: string } {
+  const m = from.match(/^\s*"?([^"<]+?)"?\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1]!.trim(), email: m[2]!.trim() } : from.trim();
+}
+
+/** Cloudflare Email Service (Email Sending) REST API. */
+async function sendViaCloudflare(to: string, subject: string, html: string, text: string): Promise<SendResult> {
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/email/sending/send`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_EMAIL_API_TOKEN}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to,
+          from: parseFrom(process.env.EMAIL_FROM!),
+          subject,
+          html,
+          text,
+          ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}),
+        }),
+        signal: AbortSignal.timeout(15_000),
+      },
+    );
+    const json = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      errors?: Array<{ code: number; message: string }>;
+      result?: { message_id?: string; permanent_bounces?: string[]; suppressed_recipients?: string[] };
+    };
+    if (res.ok && json.success) {
+      const r = json.result ?? {};
+      if (r.permanent_bounces?.length) return { ok: false, error: "Permanent bounce", retryable: false };
+      if (r.suppressed_recipients?.length) return { ok: false, error: "Recipient suppressed", retryable: false };
+      return { ok: true, id: r.message_id ?? "cloudflare" };
+    }
+    const err = json.errors?.map((e) => `${e.code} ${e.message}`).join("; ") || res.statusText;
+    return { ok: false, error: `${res.status} ${err}`, retryable: res.status === 429 || res.status === 409 || res.status >= 500 };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err), retryable: true };
+  }
+}
+
+/** Send one email right now through the configured provider (used for OTP codes). */
+export async function sendEmailNow(to: string, subject: string, html: string, text: string, idempotencyKey: string): Promise<SendResult> {
+  const provider = emailProvider();
+  if (provider === "cloudflare") return sendViaCloudflare(to, subject, html, text);
+  if (provider === "resend") return sendViaResend(to, subject, html, text, idempotencyKey);
+  return { ok: false, error: "Email is not configured", retryable: false };
+}
 
 async function sendViaResend(to: string, subject: string, html: string, text: string, idempotencyKey: string): Promise<SendResult> {
   try {
@@ -85,7 +144,7 @@ export async function flushEmailQueue(db: Executor, opts: { limit?: number } = {
       // Be honest in the log instead of pretending: mark due rows skipped.
       const skipped = await db
         .update(emailDeliveryLogs)
-        .set({ status: "skipped", lastError: "Email is not configured (RESEND_API_KEY / EMAIL_FROM)" })
+        .set({ status: "skipped", lastError: "Email is not configured (EMAIL_FROM + Cloudflare or Resend credentials)" })
         .where(and(eq(emailDeliveryLogs.status, "queued"), lte(emailDeliveryLogs.nextAttemptAt, new Date())))
         .returning({ id: emailDeliveryLogs.id });
       result.skipped = skipped.length;
@@ -112,7 +171,7 @@ export async function flushEmailQueue(db: Executor, opts: { limit?: number } = {
     result.claimed = claimed.rows.length;
     for (const row of claimed.rows) {
       const { html, text } = renderEmail(row.payload);
-      const r = await sendViaResend(row.to_email, row.subject, html, text, row.dedupe_key);
+      const r = await sendEmailNow(row.to_email, row.subject, html, text, row.dedupe_key);
       if (r.ok) {
         result.sent++;
         await db

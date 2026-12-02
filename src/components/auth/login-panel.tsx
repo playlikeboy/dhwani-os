@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Segmented } from "@/components/ui/form";
-import { signIn, signUp } from "@/lib/auth-client";
+import { authClient, signIn, signUp } from "@/lib/auth-client";
 import { play } from "@/lib/sound";
 
 
@@ -20,8 +20,50 @@ export function LoginPanel({
   error?: string;
 }) {
   const router = useRouter();
-  const [busy, setBusy] = React.useState<"google" | "password" | null>(null);
-  const [mode, setMode] = React.useState<"signin" | "signup">("signin");
+  const [busy, setBusy] = React.useState<"google" | "password" | "otp" | null>(null);
+  const [mode, setMode] = React.useState<"otp" | "signin" | "signup">(devLogin ? "signin" : "otp");
+  const [otpSent, setOtpSent] = React.useState(false);
+  const [otp, setOtp] = React.useState("");
+  const [cooldown, setCooldown] = React.useState(0);
+  React.useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  const sendCode = async () => {
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      toast.error("Enter your email first.");
+      return;
+    }
+    setBusy("otp");
+    const res = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" });
+    setBusy(null);
+    if (res.error) {
+      play("error");
+      toast.error(res.error.message ?? "Couldn't send the code");
+      return;
+    }
+    play("success");
+    setOtpSent(true);
+    setOtp("");
+    setCooldown(45);
+    toast.success(`Code sent to ${email.trim()}`);
+  };
+
+  const verifyCode = async (code: string) => {
+    setBusy("otp");
+    const res = await signIn.emailOtp({ email: email.trim(), otp: code });
+    if (res.error) {
+      play("error");
+      toast.error(/invalid|expired|attempt/i.test(res.error.message ?? "") ? res.error.message! : "That code didn't work.");
+      setBusy(null);
+      setOtp("");
+      return;
+    }
+    play("success");
+    router.replace("/auth/callback");
+  };
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState(devLogin ? "admin@demo.dhwani.local" : "");
   const [password, setPassword] = React.useState(devLogin ? "dhwani-demo-2026" : "");
@@ -43,6 +85,11 @@ export function LoginPanel({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "otp") {
+      if (!otpSent) await sendCode();
+      else if (otp.length === 6) await verifyCode(otp);
+      return;
+    }
     setBusy("password");
     const res =
       mode === "signin"
@@ -92,13 +139,17 @@ export function LoginPanel({
         <form onSubmit={submit} className="space-y-3" autoComplete="on">
           {passwordEnabled ? (
             <Segmented
-              aria-label="Sign in or create account"
+              aria-label="How do you want to sign in?"
               className="w-full [&>button]:flex-1"
               value={mode}
-              onChange={setMode}
+              onChange={(m) => {
+                setMode(m);
+                setOtpSent(false);
+              }}
               options={[
-                { value: "signin", label: "Sign in" },
-                { value: "signup", label: "Create account" },
+                { value: "otp", label: "Email code" },
+                { value: "signin", label: "Password" },
+                { value: "signup", label: "New account" },
               ]}
             />
           ) : (
@@ -116,10 +167,51 @@ export function LoginPanel({
               inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              autoComplete={mode === "signin" ? "username" : "email"}
+              autoComplete={mode === "signup" ? "email" : "username"}
+              readOnly={mode === "otp" && otpSent}
               required
             />
           </Field>
+          {mode === "otp" ? (
+            <>
+              {otpSent ? (
+                <Field label="6-digit code" hint={`Sent to ${email}. Check spam if it's not there in a minute.`}>
+                  <Input
+                    name="otp"
+                    value={otp}
+                    onChange={(e) => {
+                      const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+                      setOtp(v);
+                      if (v.length === 6) void verifyCode(v);
+                    }}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    autoFocus
+                    className="text-center font-mono text-2xl tracking-[0.5em]"
+                    aria-label="One-time code"
+                  />
+                </Field>
+              ) : null}
+              <Button type="submit" size="lg" className="w-full" loading={busy === "otp"} disabled={busy !== null || (otpSent && otp.length !== 6)} data-sound="strum">
+                {otpSent ? "Verify & sign in" : "Email me a sign-in code"}
+              </Button>
+              {otpSent ? (
+                <button
+                  type="button"
+                  className="w-full text-center text-sm text-[#4f7300] disabled:text-[#7b776a]"
+                  disabled={cooldown > 0 || busy !== null}
+                  onClick={sendCode}
+                >
+                  {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
+                </button>
+              ) : (
+                <p className="text-xs text-[#7b776a]">No password needed. New here? The code creates your account; an admin approves it before you can book.</p>
+              )}
+            </>
+          ) : (
+          <>
           <Field label="Password" hint={mode === "signup" ? "At least 8 characters. Stored securely hashed — never in plain text." : undefined}>
             <Input
               name="password"
@@ -142,6 +234,8 @@ export function LoginPanel({
           {mode === "signup" ? (
             <p className="text-xs text-[#7b776a]">New accounts are reviewed by a Dhwani admin before they can book the room.</p>
           ) : null}
+          </>
+          )}
         </form>
       ) : null}
 
