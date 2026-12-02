@@ -129,11 +129,11 @@ export function InstallBanner() {
           "fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 animate-rise md:inset-x-auto md:bottom-6 md:right-6 md:w-[22rem]",
         )}
       >
-        <div className="grain relative overflow-hidden rounded-3xl border border-line bg-ink p-4 text-bg shadow-2xl">
+        <div className="grain relative overflow-hidden rounded-3xl border border-lime/20 bg-stage p-4 text-stage-ink shadow-2xl">
           <button
             onClick={dismiss}
             aria-label="Not now"
-            className="absolute right-3 top-3 rounded-full p-1 text-bg/60 hover:text-bg"
+            className="absolute right-3 top-3 rounded-full p-1 text-stage-ink/60 hover:text-stage-ink"
             data-sound="close"
           >
             <X className="size-4" />
@@ -147,7 +147,7 @@ export function InstallBanner() {
             </div>
             <div className="min-w-0 pr-6">
               <p className="font-display text-lg font-semibold leading-tight">Put Dhwani on your home screen</p>
-              <p className="text-xs text-bg/60">Full-screen, instant, with booking reminders.</p>
+              <p className="text-xs text-stage-ink/60">Full-screen, instant, with booking reminders.</p>
             </div>
           </div>
           <div className="mt-4 flex gap-2">
@@ -163,7 +163,7 @@ export function InstallBanner() {
             >
               <Download /> Install
             </Button>
-            <Button variant="ghost" className="text-bg/70 hover:bg-bg/10 hover:text-bg" onClick={dismiss}>
+            <Button variant="ghost" className="text-stage-ink/70 hover:bg-white/10 hover:text-stage-ink" onClick={dismiss}>
               Later
             </Button>
           </div>

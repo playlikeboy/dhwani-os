@@ -29,6 +29,8 @@
   --g4: #4f8600;
   --shadow: 0 1px 0 rgb(0 0 0 / 0.03), 0 12px 32px -16px rgb(40 35 10 / 0.25);
   --grain-opacity: 0.35;
+  --stage: #15150f;
+  --stage-ink: #f3efe2;
   color-scheme: light;
 }
 
@@ -57,6 +59,8 @@
   --g4: #c6f432;
   --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 18px 40px -20px rgb(0 0 0 / 0.8);
   --grain-opacity: 0.5;
+  --stage: #171b0c;
+  --stage-ink: #f3efe2;
   color-scheme: dark;
 }
 
@@ -78,6 +82,8 @@
   --color-coral-ink: var(--coral-ink);
   --color-amber: var(--amber);
   --color-danger: var(--danger);
+  --color-stage: var(--stage);
+  --color-stage-ink: var(--stage-ink);
   --color-g0: var(--g0);
   --color-g1: var(--g1);
   --color-g2: var(--g2);

@@ -17,6 +17,7 @@ import {
   User,
   Users,
   DoorOpen,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
@@ -31,6 +32,7 @@ export const MEMBER_NAV: NavItem[] = [
   { href: "/members", label: "Musicians", icon: Users },
   { href: "/events", label: "Events", icon: PartyPopper },
   { href: "/activity", label: "Activity", icon: Activity },
+  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
   { href: "/equipment", label: "Gear", icon: Speaker },
 ];
 
