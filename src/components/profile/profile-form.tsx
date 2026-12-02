@@ -70,7 +70,7 @@ export function ProfileForm({ initial, image }: { initial: ProfileInput; image: 
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
-      <Section eyebrow="// identity" title="You">
+      <Section eyebrow="Identity" title="You">
         <div className="flex items-center gap-4 rounded-2xl bg-surface-2 p-4">
           <Avatar name={displayName || initial.displayName} src={image} size="lg" />
           <div className="text-sm">
@@ -93,7 +93,7 @@ export function ProfileForm({ initial, image }: { initial: ProfileInput; image: 
         </Field>
       </Section>
 
-      <Section eyebrow="// college" title="College details">
+      <Section eyebrow="College" title="College details">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Roll number" hint="Visible only to club admins." error={errors.rollNo?.message}>
             <Input {...register("rollNo")} placeholder="BTECH/10066/23" autoCapitalize="characters" />
@@ -127,7 +127,7 @@ export function ProfileForm({ initial, image }: { initial: ProfileInput; image: 
         </div>
       </Section>
 
-      <Section eyebrow="// instrument" title="What you play">
+      <Section eyebrow="Instrument" title="What you play">
         <Controller
           control={control}
           name="primaryRole"
@@ -197,7 +197,7 @@ export function ProfileForm({ initial, image }: { initial: ProfileInput; image: 
         />
       </Section>
 
-      <Section eyebrow="// sound" title="Taste & bio">
+      <Section eyebrow="Sound" title="Taste & bio">
         <Controller
           control={control}
           name="genres"

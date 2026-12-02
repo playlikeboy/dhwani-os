@@ -50,7 +50,7 @@ export function BandCard({ band, index = 0 }: { band: BandCardData; index?: numb
         </div>
         {band.openPositions.length > 0 ? (
           <div>
-            <p className="label-mono mb-1.5">// open positions</p>
+            <p className="label-mono mb-1.5">Open positions</p>
             <div className="flex flex-wrap gap-1.5">
               {band.openPositions.slice(0, 4).map((p) => (
                 <span

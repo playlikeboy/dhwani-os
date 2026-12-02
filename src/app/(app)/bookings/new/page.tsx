@@ -41,7 +41,7 @@ export default async function NewBookingPage({
   return (
     <>
       <PageHeader
-        eyebrow="// track 02 · reserve"
+        eyebrow="Jam room"
         title="Book the room"
         description="Pick a day, tap a free time, and you’re on the schedule."
       />

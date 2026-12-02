@@ -22,7 +22,7 @@ export default async function AdminOverview() {
   const room = d.room;
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="// admin console" title="Club at a glance" description="Approvals, the room, and everything that needs a human." />
+      <PageHeader eyebrow="Admin console" title="Club at a glance" description="Approvals, the room, and everything that needs a human." />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Pending members" value={d.pendingMembers.count} icon={<UserPlus />} accent={d.pendingMembers.count > 0} />
@@ -34,7 +34,7 @@ export default async function AdminOverview() {
       <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <Card>
           <CardHeader
-            eyebrow="// approvals"
+            eyebrow="Approvals"
             title="New members waiting"
             action={<TextLink href="/admin/members?status=pending">Review all</TextLink>}
           />
@@ -63,7 +63,7 @@ export default async function AdminOverview() {
         </Card>
 
         <Card>
-          <CardHeader eyebrow="// approvals" title="Bands & bookings to decide" />
+          <CardHeader eyebrow="Approvals" title="Bands & bookings to decide" />
           <ul className="space-y-1 p-2 pt-3">
             {d.pendingBands.items.map((b) => (
               <li key={b.bandId}>
@@ -98,7 +98,7 @@ export default async function AdminOverview() {
         </Card>
 
         <Card className={cn(room?.state === "in_use" && "border-coral/40")}>
-          <CardHeader eyebrow="// live" title="The room right now" action={<TextLink href="/calendar">Calendar</TextLink>} />
+          <CardHeader eyebrow="Live" title="The room right now" action={<TextLink href="/calendar">Calendar</TextLink>} />
           <div className="p-5 pt-3">
             {!room ? (
               <p className="text-sm text-ink-3">No active room configured.</p>
@@ -149,7 +149,7 @@ export default async function AdminOverview() {
         </Card>
 
         <Card className={cn(d.issues.total > 0 && "border-amber/40")}>
-          <CardHeader eyebrow="// needs attention" title={d.issues.total ? `${d.issues.total} unresolved issue${d.issues.total === 1 ? "" : "s"}` : "No open issues"} />
+          <CardHeader eyebrow="Needs attention" title={d.issues.total ? `${d.issues.total} unresolved issue${d.issues.total === 1 ? "" : "s"}` : "No open issues"} />
           <ul className="space-y-1 p-2 pt-3 text-sm">
             {d.issues.unresolvedBookings.map((b) => (
               <li key={b.bookingId}>
@@ -184,7 +184,7 @@ export default async function AdminOverview() {
         </Card>
 
         <Card>
-          <CardHeader eyebrow="// this month" title="Most active" action={<TextLink href="/admin/analytics">Analytics</TextLink>} />
+          <CardHeader eyebrow="This month" title="Most active" action={<TextLink href="/admin/analytics">Analytics</TextLink>} />
           <div className="grid gap-4 p-5 pt-4 sm:grid-cols-2">
             <ol className="space-y-2">
               {d.mostActiveMembers.slice(0, 5).map((m, i) => (
@@ -212,7 +212,7 @@ export default async function AdminOverview() {
         </Card>
 
         <Card>
-          <CardHeader eyebrow="// moderation" title="Recent actions" action={<TextLink href="/admin/moderation">All</TextLink>} />
+          <CardHeader eyebrow="Moderation" title="Recent actions" action={<TextLink href="/admin/moderation">All</TextLink>} />
           <ul className="space-y-1 p-2 pt-3 text-sm">
             {d.recentModeration.map((m) => (
               <li key={m.id} className="flex items-start gap-3 rounded-2xl px-3 py-2.5">

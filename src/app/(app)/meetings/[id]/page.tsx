@@ -65,7 +65,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
 
       {m.status === "scheduled" && !m.isOver ? (
         <Card className="p-4 sm:p-5">
-          <p className="label-mono mb-3">// are you coming?</p>
+          <p className="label-mono mb-3">Are you coming?</p>
           {m.canRsvp ? (
             <MeetingRsvp meetingId={m.id} initial={m.myRsvp} />
           ) : (
@@ -91,14 +91,14 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
       ) : null}
 
       <Card>
-        <CardHeader eyebrow="// setlist" title="Agenda" />
+        <CardHeader eyebrow="Setlist" title="Agenda" />
         <div className="p-4">
           {m.agenda ? <Agenda text={m.agenda} /> : <p className="px-1 text-sm text-ink-3">The agenda will be shared soon.</p>}
         </div>
       </Card>
       {m.description ? (
         <Card>
-          <CardHeader eyebrow="// notes" title="About this meeting" />
+          <CardHeader eyebrow="Notes" title="About this meeting" />
           <p className="whitespace-pre-wrap p-5 pt-3 text-[15px] leading-relaxed text-ink-2">{m.description}</p>
         </Card>
       ) : null}

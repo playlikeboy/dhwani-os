@@ -99,7 +99,7 @@ export function CreateBandForm({ me, requiresApproval }: { me: Me; requiresAppro
     <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-8">
         <Card className="space-y-5 p-5 sm:p-6">
-          <p className="label-mono">// 01 · identity</p>
+          <p className="label-mono">01 · identity</p>
           <Field label="Band name" error={formState.errors.name?.message}>
             <Input {...register("name")} placeholder="e.g. Midnight Raga Collective" maxLength={60} autoComplete="off" />
           </Field>
@@ -140,7 +140,7 @@ export function CreateBandForm({ me, requiresApproval }: { me: Me; requiresAppro
         </Card>
 
         <Card className="space-y-5 p-5 sm:p-6">
-          <p className="label-mono">// 02 · sound</p>
+          <p className="label-mono">02 · sound</p>
           <Field label="Primary genre" error={formState.errors.primaryGenre?.message}>
             <Select {...register("primaryGenre")}>
               <option value="">Pick a genre</option>
@@ -163,7 +163,7 @@ export function CreateBandForm({ me, requiresApproval }: { me: Me; requiresAppro
         </Card>
 
         <Card className="space-y-5 p-5 sm:p-6">
-          <p className="label-mono">// 03 · founding lineup</p>
+          <p className="label-mono">03 · founding lineup</p>
           <MemberSearch
             search={search}
             exclude={founders.map((f) => f.userId)}
@@ -211,7 +211,7 @@ export function CreateBandForm({ me, requiresApproval }: { me: Me; requiresAppro
 
         <Card className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center justify-between">
-            <p className="label-mono">// 04 · open positions</p>
+            <p className="label-mono">04 · open positions</p>
             <Button
               type="button"
               size="sm"
@@ -256,7 +256,7 @@ export function CreateBandForm({ me, requiresApproval }: { me: Me; requiresAppro
 
       {/* Live preview */}
       <aside className="lg:sticky lg:top-8 lg:self-start">
-        <p className="label-mono mb-2">// live preview</p>
+        <p className="label-mono mb-2">Live preview</p>
         <div className="card overflow-hidden">
           <BandCover
             name={name || "Your band"}

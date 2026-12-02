@@ -87,19 +87,23 @@ function fmt(opts: Intl.DateTimeFormatOptions) {
   return f;
 }
 
-export const formatTime = (d: Date) => fmt({ hour: "numeric", minute: "2-digit", hour12: true }).format(d);
-export const formatDay = (d: Date) => fmt({ weekday: "short", day: "numeric", month: "short" }).format(d);
-export const formatDayLong = (d: Date) =>
-  fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
-export const formatDateTime = (d: Date) =>
-  fmt({ day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(d);
-export const formatMonth = (d: Date) => fmt({ month: "long", year: "numeric" }).format(d);
+const asDate = (d: Date | string): Date => (d instanceof Date ? d : new Date(d));
 
-export function formatRange(start: Date, end: Date): string {
-  const sameDay = localDateOf(start) === localDateOf(new Date(end.getTime() - 1));
+export const formatTime = (d: Date | string) => fmt({ hour: "numeric", minute: "2-digit", hour12: true }).format(asDate(d));
+export const formatDay = (d: Date | string) => fmt({ weekday: "short", day: "numeric", month: "short" }).format(asDate(d));
+export const formatDayLong = (d: Date | string) =>
+  fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(asDate(d));
+export const formatDateTime = (d: Date | string) =>
+  fmt({ day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(asDate(d));
+export const formatMonth = (d: Date | string) => fmt({ month: "long", year: "numeric" }).format(asDate(d));
+
+export function formatRange(start: Date | string, end: Date | string): string {
+  const s = asDate(start);
+  const e = asDate(end);
+  const sameDay = localDateOf(s) === localDateOf(new Date(e.getTime() - 1));
   return sameDay
-    ? `${formatDay(start)} · ${formatTime(start)} – ${formatTime(end)}`
-    : `${formatDay(start)} ${formatTime(start)} → ${formatDay(end)} ${formatTime(end)}`;
+    ? `${formatDay(s)} · ${formatTime(s)} – ${formatTime(e)}`
+    : `${formatDay(s)} ${formatTime(s)} → ${formatDay(e)} ${formatTime(e)}`;
 }
 
 export function formatDuration(minutes: number): string {
@@ -109,12 +113,13 @@ export function formatDuration(minutes: number): string {
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
 
-export function relativeTime(d: Date, now = new Date()): string {
-  const diff = d.getTime() - now.getTime();
+export function relativeTime(d: Date | string, now = new Date()): string {
+  const date = asDate(d);
+  const diff = date.getTime() - now.getTime();
   const abs = Math.abs(diff);
   const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
   if (abs < 60 * MINUTE) return rtf.format(Math.round(diff / MINUTE), "minute");
   if (abs < DAY_MS) return rtf.format(Math.round(diff / (60 * MINUTE)), "hour");
   if (abs < 30 * DAY_MS) return rtf.format(Math.round(diff / DAY_MS), "day");
-  return formatDay(d);
+  return formatDay(date);
 }

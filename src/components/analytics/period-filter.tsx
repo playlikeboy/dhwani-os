@@ -61,7 +61,7 @@ export function PeriodFilter({ current, label }: { current: string; label: strin
           })}
         </div>
         <span className={cn("label-mono transition-opacity", pending && "animate-pulse")} aria-live="polite">
-          {pending ? "tuning…" : `// ${label}`}
+          {pending ? "tuning…" : `${label}`}
         </span>
       </div>
       {custom ? (

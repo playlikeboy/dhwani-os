@@ -88,7 +88,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
           <Card className="p-5 sm:p-6">
-            <p className="label-mono mb-3">// about</p>
+            <p className="label-mono mb-3">About</p>
             <div className="whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{ev.description}</div>
           </Card>
           <Card className="p-5 sm:p-6">

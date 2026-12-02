@@ -4,13 +4,13 @@ import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AlertTriangle, CalendarClock, Guitar, Moon, Music2, ShieldCheck, User } from "lucide-react";
+import { AlertTriangle, CalendarClock, CalendarPlus, Guitar, Moon, Music2, ShieldCheck, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ChipGroup, Field, Input, Select, SwitchRow, Textarea } from "@/components/ui/form";
 import { Badge } from "@/components/ui/primitives";
 import { BOOKING_PURPOSES } from "@/lib/constants";
-import { mergeWindows } from "@/lib/availability";
+import { mergeWindows, overridesForDate, windowsForDate, type DateOverride } from "@/lib/availability";
 import {
   addDays,
   formatDuration,
@@ -19,7 +19,6 @@ import {
   fromLocal,
   localDateOf,
   toLocalParts,
-  weekdayOf,
   type LocalDate,
 } from "@/lib/time";
 import { play } from "@/lib/sound";
@@ -63,6 +62,7 @@ export type BookingFormContext = {
   blockedReason: string | null;
   canManage: boolean;
   windows: Windows;
+  overrides?: DateOverride[];
   latestDate: LocalDate;
   roomId: string | null;
   roomName: string | null;
@@ -81,7 +81,7 @@ const formSchema = z.object({
 });
 type FormValues = z.infer<typeof formSchema>;
 
-const DURATIONS = [30, 60, 90, 120, 150, 180, 240];
+const DURATIONS = [30, 60, 90, 120, 150, 180, 240, 360, 480, 720, 1440];
 
 export function BookingForm({
   ctx,
@@ -169,15 +169,19 @@ export function BookingForm({
     schedule && !override
       ? selectionProblem(
           { start: startsAt, end: endsAt },
-          { windows: ctx.windows, rules: r, now: new Date(), latestDate: ctx.latestDate, data: schedule },
+          { windows: ctx.windows, overrides: ctx.overrides, rules: r, now: new Date(), latestDate: ctx.latestDate, data: schedule },
         )
       : null;
 
   const merged = React.useMemo(() => mergeWindows(ctx.windows), [ctx.windows]);
-  const openSet = (date: LocalDate) => merged.get(weekdayOf(date)) ?? [];
+  const dayOverrides = React.useMemo(() => overridesForDate(v.date as LocalDate, ctx.overrides ?? []), [v.date, ctx.overrides]);
+  const openIntervals = React.useMemo(
+    () => windowsForDate(v.date as LocalDate, ctx.windows, ctx.overrides ?? [], merged),
+    [v.date, ctx.windows, ctx.overrides, merged],
+  );
   const startOptions: Array<{ m: number; open: boolean }> = [];
   for (let m = 0; m < 1440; m += r.slotIncrementMinutes) {
-    startOptions.push({ m, open: openSet(v.date as LocalDate).some(([s, e]) => s <= m && m < e) });
+    startOptions.push({ m, open: openIntervals.some(([s, e]) => s <= m && m < e) });
   }
   const durations = [...new Set([...DURATIONS, initDuration])]
     .filter((d) => (admin && override) || (d >= r.minDurationMinutes && d <= r.maxDurationMinutes))
@@ -241,7 +245,7 @@ export function BookingForm({
       {admin ? (
         <div className="space-y-3 rounded-2xl border border-dashed border-coral/50 bg-coral/5 p-4">
           <p className="label-mono flex items-center gap-1.5 !text-coral">
-            <ShieldCheck className="size-3.5" /> admin · book on behalf of
+            <ShieldCheck className="size-3.5" /> Admin · book on behalf of a member
           </p>
           <MemberPicker value={behalf} onChange={setBehalf} single placeholder="Search the member…" />
           <SwitchRow
@@ -316,6 +320,20 @@ export function BookingForm({
       <Field label="Session title" error={formState.errors.title?.message}>
         <Input {...register("title")} maxLength={80} />
       </Field>
+
+      {dayOverrides.length > 0 ? (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-lime-text/30 bg-lime/10 px-3.5 py-2.5 text-xs text-ink-2">
+          <CalendarPlus className="mt-0.5 size-4 shrink-0 text-lime-text" />
+          <div>
+            <p className="font-semibold text-ink">
+              {dayOverrides.map((o) => o.title || "Special open day").join(" · ")}
+            </p>
+            <p className="text-ink-3">
+              Whole-day booking hours active ({dayOverrides.map((o) => `${formatHm(o.startMinute)}–${formatHm(o.endMinute)}`).join(", ")} IST) — weekday class restrictions lifted.
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       {/* When */}
       <div className={cn("grid gap-3", compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-[1.3fr_1fr]")}>

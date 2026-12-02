@@ -204,19 +204,19 @@ export function Stat({
   return (
     <div
       className={cn(
-        "card relative overflow-hidden p-4 transition-transform duration-300 hover:-translate-y-0.5",
+        "card relative overflow-hidden p-4",
         accent && "border-transparent bg-lime text-lime-ink",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className={cn("label-mono", accent && "text-lime-ink/70")}>{label}</p>
+        <p className={cn("text-xs font-medium text-ink-3", accent && "text-lime-ink/75")}>{label}</p>
         {icon ? <span className={cn("text-ink-3 [&_svg]:size-4", accent && "text-lime-ink/70")}>{icon}</span> : null}
       </div>
-      <p className="mt-3 font-display text-3xl font-semibold leading-none tracking-tight tabular-nums md:text-4xl">
+      <p className="mt-2.5 font-display text-3xl font-semibold leading-none tracking-tight tabular-nums md:text-4xl">
         {value}
       </p>
-      {hint ? <p className={cn("mt-1.5 text-xs text-ink-3", accent && "text-lime-ink/70")}>{hint}</p> : null}
+      {hint ? <p className={cn("mt-1.5 text-xs text-ink-3", accent && "text-lime-ink/75")}>{hint}</p> : null}
     </div>
   );
 }

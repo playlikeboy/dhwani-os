@@ -188,7 +188,7 @@ export function MeetingForm({
       </Field>
 
       <fieldset className="space-y-3 rounded-2xl border border-line p-4">
-        <legend className="label-mono px-1">// who&apos;s invited</legend>
+        <legend className="label-mono px-1">Who&apos;s invited</legend>
         {canChangeAudience ? (
           <>
             <ChipGroup

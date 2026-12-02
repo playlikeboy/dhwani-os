@@ -16,7 +16,7 @@ export function Lineup({ participants }: { participants: EventDetail["participan
     <div className="space-y-6">
       {roles.map((role) => (
         <div key={role}>
-          <p className="label-mono mb-3">// {PARTICIPANT_ROLE_LABELS[role]}</p>
+          <p className="label-mono mb-3">{PARTICIPANT_ROLE_LABELS[role]}</p>
           <ul className={cn("grid gap-2", role === "performer" ? "sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3")}>
             {participants[role].map((p) => {
               const inner = (

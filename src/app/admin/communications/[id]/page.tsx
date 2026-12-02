@@ -86,7 +86,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
           </Card>
           {failed.length ? (
             <Card className="p-0">
-              <CardHeader eyebrow="// bounced" title={`Failed deliveries (${failed.length})`} />
+              <CardHeader eyebrow="Bounced" title={`Failed deliveries (${failed.length})`} />
               <ul className="divide-y divide-line">
                 {failed.map((r) => (
                   <li key={r.userId} className="flex items-start gap-3 px-5 py-3 text-sm">
@@ -103,7 +103,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
             </Card>
           ) : null}
           <Card className="p-0">
-            <CardHeader eyebrow="// delivery log" title="Recipients" />
+            <CardHeader eyebrow="Delivery log" title="Recipients" />
             {c.recipients.length === 0 ? (
               <p className="px-5 pb-5 text-sm text-ink-3">Recipients are fixed when the email is sent.</p>
             ) : (
@@ -128,7 +128,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
           </Card>
         </div>
         <div>
-          <p className="label-mono mb-2">// as delivered</p>
+          <p className="label-mono mb-2">As delivered</p>
           <PreviewFrame html={html} />
         </div>
       </div>

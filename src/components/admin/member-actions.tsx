@@ -1,13 +1,17 @@
 "use client";
 import * as React from "react";
-import { Ban, Check, DoorClosed, DoorOpen, ShieldAlert, ShieldOff, TriangleAlert, UserMinus, UserPlus, X } from "lucide-react";
+import { Award, Ban, Check, DoorClosed, DoorOpen, Plus, ShieldAlert, ShieldOff, TriangleAlert, UserMinus, UserPlus, X } from "lucide-react";
+import Link from "next/link";
+import { ClubBadgePill } from "@/components/badges/club-badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
-import { Field, Select, Textarea } from "@/components/ui/form";
+import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Badge, Card } from "@/components/ui/primitives";
 import { ALL_PERMISSIONS, PERMISSIONS, ROLE_LABEL, ROLE_RANK, type ClubRole, type Permission } from "@/lib/permissions";
 import { formatDayLong } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { assignBadgeAction, revokeBadgeAction } from "@/server/actions/badges";
+import type { ClubBadge, MemberBadge } from "@/server/services/badges";
 import {
   approveMemberAction,
   liftSuspensionAction,
@@ -36,6 +40,8 @@ export type MemberActionsProps = {
   viewer: { role: ClubRole; permissions: Permission[] };
   overrides: Array<{ permission: string; granted: boolean }>;
   effective: string[];
+  badges: MemberBadge[];
+  allBadges: ClubBadge[];
 };
 
 const DURATIONS = [
@@ -340,8 +346,105 @@ export function MemberActions(p: MemberActionsProps) {
         </Card>
       ) : null}
 
+      {p.state === "active" && has("badges.manage") ? (
+        <MemberBadgesCard userId={p.userId} name={p.name} badges={p.badges} allBadges={p.allBadges} />
+      ) : null}
+
       {p.state === "active" && has("roles.manage") ? <RoleAndPermissions {...p} /> : null}
     </div>
+  );
+}
+
+function MemberBadgesCard({
+  userId,
+  name,
+  badges,
+  allBadges,
+}: {
+  userId: string;
+  name: string;
+  badges: MemberBadge[];
+  allBadges: ClubBadge[];
+}) {
+  const { exec, pending } = useAdminAction();
+  const heldIds = new Set(badges.map((b) => b.id));
+  const available = allBadges.filter((b) => !heldIds.has(b.id));
+  const [badgeId, setBadgeId] = React.useState(available[0]?.id ?? "");
+  const [note, setNote] = React.useState("");
+
+  React.useEffect(() => {
+    if (!available.some((b) => b.id === badgeId)) setBadgeId(available[0]?.id ?? "");
+  }, [available, badgeId]);
+
+  return (
+    <Card className="p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="flex items-center gap-2 text-lg font-semibold">
+            <Award className="size-4 text-lime-text" /> Club badges &amp; titles
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-3">Office-bearer roles and special badges shown on {name}’s profile.</p>
+        </div>
+        <Link href="/admin/roles" className="text-xs font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
+          Manage all badges
+        </Link>
+      </div>
+
+      {badges.length > 0 ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {badges.map((b) => (
+            <div key={b.id} className="inline-flex items-center gap-1 rounded-full bg-surface-2/60 pr-1.5">
+              <ClubBadgePill name={b.name} icon={b.icon} tone={b.tone} note={b.note} size="md" />
+              <button
+                type="button"
+                disabled={pending !== null}
+                onClick={() =>
+                  exec(`revoke-badge:${b.id}`, () => revokeBadgeAction(userId, b.id), {
+                    success: `Removed ${b.name}`,
+                  })
+                }
+                aria-label={`Remove ${b.name}`}
+                className="rounded-full p-1 text-ink-3 transition-colors hover:bg-surface-3 hover:text-danger disabled:opacity-50"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-ink-3">No badges assigned yet.</p>
+      )}
+
+      {available.length > 0 ? (
+        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-end">
+          <Field label="Badge" className="flex-1">
+            <Select value={badgeId} onChange={(e) => setBadgeId(e.target.value)}>
+              {available.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Tenure / note" optional className="sm:w-44">
+            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. 2026–27" maxLength={60} />
+          </Field>
+          <Button
+            disabled={!badgeId}
+            loading={pending === "assign-badge"}
+            onClick={async () => {
+              const chosen = available.find((b) => b.id === badgeId);
+              const r = await exec("assign-badge", () => assignBadgeAction(userId, badgeId, note.trim()), {
+                success: `${chosen?.name ?? "Badge"} assigned to ${name}`,
+              });
+              if (r.ok) setNote("");
+            }}
+          >
+            <Plus /> Assign badge
+          </Button>
+        </div>
+      ) : null}
+    </Card>
   );
 }
 
@@ -360,7 +463,7 @@ function RoleAndPermissions(p: MemberActionsProps) {
   const locked = !p.canActOn || p.role === "super_admin";
   return (
     <Card className="p-5">
-      <p className="label-mono">// access control</p>
+      <p className="label-mono">Access control</p>
       <h3 className="mt-1 text-lg font-semibold">Role & permissions</h3>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
         <Field label="Club role" className="flex-1" hint={options.length ? undefined : "You can’t change this person’s role."}>

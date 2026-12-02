@@ -49,7 +49,7 @@ export function ReportCard({ report, canRepair, defaultOpen = true }: { report: 
       <div className="space-y-4 border-t border-line px-4 pb-5 pt-4 sm:px-5">
         {report.photos.length ? <PhotoGallery photos={report.photos} /> : null}
         <div>
-          <p className="label-mono mb-3">// repair progress</p>
+          <p className="label-mono mb-3">Repair progress</p>
           <RepairTimeline events={report.timeline} status={report.status} />
         </div>
         {canRepair ? <RepairControls reportId={report.id} status={report.status} /> : null}

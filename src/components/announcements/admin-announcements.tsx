@@ -81,7 +81,7 @@ function Composer({ canBroadcast }: { canBroadcast: boolean }) {
   };
   return (
     <Card className="p-5">
-      <p className="label-mono mb-1">// broadcast</p>
+      <p className="label-mono mb-1">Broadcast</p>
       <h2 className="mb-4 text-xl font-semibold">New announcement</h2>
       <div className="space-y-4">
         <Field label="Title">
@@ -354,7 +354,7 @@ export function AdminAnnouncements({ items, canBroadcast = false }: { items: Adm
         )}
         {archived.length > 0 ? (
           <details>
-            <summary className="label-mono cursor-pointer">// archived ({archived.length})</summary>
+            <summary className="label-mono cursor-pointer">Archived ({archived.length})</summary>
             <ul className="mt-3 space-y-3">{archived.map(row)}</ul>
           </details>
         ) : null}

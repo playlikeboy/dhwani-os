@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarClock, Clock3, Guitar, Mail, Pencil, PartyPopper, Shield, Sparkles, Users } from "lucide-react";
+import { ClubBadgePill } from "@/components/badges/club-badge";
 import { Avatar, BatchBadge, Badge, Card, CardHeader, EmptyState, Stat } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { Equalizer, RoleIcon } from "@/components/music/art";
@@ -29,31 +30,43 @@ export function ProfileView({
   const p = profile;
   const hue = hueOf(p.displayName);
   const year = ACADEMIC_YEARS.find((y) => y.value === p.academicYear)?.label;
-  const roles = [p.primaryRole, ...p.secondaryRoles.filter((r) => r !== p.primaryRole)] as MusicalRole[];
+  const secondary = Array.isArray(p.secondaryRoles) ? p.secondaryRoles : [];
+  const roles = [p.primaryRole, ...secondary.filter((r) => r !== p.primaryRole)] as MusicalRole[];
+  const instruments = Array.isArray(p.instruments) ? p.instruments : [];
+  const genres = Array.isArray(p.genres) ? p.genres : [];
+  const badges = Array.isArray(p.badges) ? p.badges : [];
+  const bands = Array.isArray(p.bands) ? p.bands : [];
+  const events = Array.isArray(p.events) ? p.events : [];
+  const recent = Array.isArray(activity.recent) ? activity.recent : [];
+
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <section className="grain relative overflow-hidden rounded-[1.75rem] border border-line bg-surface">
+      <section className="relative overflow-hidden rounded-2xl border border-line bg-surface">
         <div
-          className="absolute inset-x-0 top-0 h-32 sm:h-40"
+          className="h-24 w-full border-b border-line/60 sm:h-28"
           style={{
-            background: `radial-gradient(120% 140% at 0% 0%, oklch(0.55 0.15 ${hue} / .55), transparent 60%), radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, var(--lime) 35%, transparent), transparent 60%)`,
+            background: `linear-gradient(125deg, oklch(0.58 0.12 ${hue} / 0.24), color-mix(in oklab, var(--lime) 14%, transparent) 65%, transparent)`,
           }}
           aria-hidden
         />
-        <div className="absolute right-5 top-5 h-8 w-28 text-ink/30 sm:h-10" aria-hidden>
-          <Equalizer bars={9} className="h-full w-full gap-[3px]" />
-        </div>
-        <div className="relative px-5 pb-6 pt-16 sm:px-8 sm:pt-20">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div className="px-5 pb-6 sm:px-8">
+          <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end">
             <Avatar name={p.displayName} src={p.image} size="xl" className="ring-4 ring-surface" />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 pt-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-3xl font-semibold leading-none sm:text-4xl">{p.displayName}</h1>
                 <BatchBadge value={batchBadge(p.entryYear)} className="px-2 py-0.5 text-xs" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs">
+                  <StreakFlame days={p.stats.currentStreak} />
+                  <span className="text-ink-3">day streak</span>
+                  {p.stats.longestStreak > p.stats.currentStreak ? (
+                    <span className="text-ink-3">· best {p.stats.longestStreak}d</span>
+                  ) : null}
+                </span>
                 {p.clubRole !== "member" ? (
-                  <Badge tone="coral">
-                    <Shield className="size-3" /> {ROLE_LABEL[p.clubRole]}
+                  <Badge tone="outline" className="gap-1">
+                    <Shield className="size-3" /> {ROLE_LABEL[p.clubRole] ?? p.clubRole}
                   </Badge>
                 ) : null}
               </div>
@@ -61,14 +74,21 @@ export function ProfileView({
                 {p.fullName !== p.displayName ? `${p.fullName} · ` : ""}
                 {[p.department, year].filter(Boolean).join(" · ")}
               </p>
+              {badges.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {badges.map((b) => (
+                    <ClubBadgePill key={b.id} name={b.name} icon={b.icon} tone={b.tone} note={b.note} size="md" />
+                  ))}
+                </div>
+              ) : null}
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {roles.map((r, i) => (
-                  <Badge key={r} tone={i === 0 ? "solid" : "neutral"} className="gap-1.5 py-1">
+                  <Badge key={`${r}-${i}`} tone={i === 0 ? "solid" : "neutral"} className="gap-1.5 py-1">
                     <RoleIcon role={r} className="size-3.5" animate={i === 0} />
-                    {ROLE_LABELS[r]}
+                    {ROLE_LABELS[r] ?? r}
                   </Badge>
                 ))}
-                <Badge tone="outline">{EXPERIENCE_LABELS[p.experienceLevel]}</Badge>
+                <Badge tone="outline">{EXPERIENCE_LABELS[p.experienceLevel] ?? p.experienceLevel}</Badge>
                 {p.lookingForBand ? <Badge tone="coral">Open to joining a band</Badge> : null}
               </div>
             </div>
@@ -90,18 +110,20 @@ export function ProfileView({
             </div>
           </div>
           {p.bio ? <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-2">“{p.bio}”</p> : null}
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {p.instruments.map((i) => (
-              <Badge key={i} tone="sage">
-                {i}
-              </Badge>
-            ))}
-            {p.genres.map((g) => (
-              <Badge key={g} tone="outline">
-                {g}
-              </Badge>
-            ))}
-          </div>
+          {instruments.length > 0 || genres.length > 0 ? (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {instruments.map((i) => (
+                <Badge key={i} tone="sage">
+                  {i}
+                </Badge>
+              ))}
+              {genres.map((g) => (
+                <Badge key={g} tone="outline">
+                  {g}
+                </Badge>
+              ))}
+            </div>
+          ) : null}
           {p.contact ? (
             <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-3">
               <span className="inline-flex items-center gap-1.5">
@@ -127,7 +149,7 @@ export function ProfileView({
       <Card className="p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="label-mono">// contribution graph</p>
+            <p className="text-xs font-medium text-ink-3">Contribution graph</p>
             <h2 className="text-lg font-semibold">
               {activity.rangeTotals.activities} verified {activity.rangeTotals.activities === 1 ? "activity" : "activities"}
               <span className="font-normal text-ink-3"> in {range === "all" ? "all time" : `the last ${RANGE_LABELS[range]}`}</span>
@@ -140,10 +162,10 @@ export function ProfileView({
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <Card>
-          <CardHeader eyebrow="// recent" title="Recent activity" />
+          <CardHeader title="Recent activity" />
           <div className="p-3 sm:p-4">
-            {activity.recent.length ? (
-              <ActivityList items={activity.recent.slice(0, 10)} />
+            {recent.length ? (
+              <ActivityList items={recent.slice(0, 10)} />
             ) : (
               <EmptyState
                 art={<Equalizer bars={5} className="h-8" playing={false} />}
@@ -156,13 +178,13 @@ export function ProfileView({
 
         <div className="space-y-6">
           <Card>
-            <CardHeader eyebrow="// bands" title={p.bands.length ? "Plays in" : "No band yet"} />
+            <CardHeader title={bands.length ? "Bands" : "No band yet"} />
             <div className="space-y-2 p-4">
-              {p.bands.length === 0 ? (
+              {bands.length === 0 ? (
                 <p className="text-sm text-ink-3">{p.isSelf ? "Find one on the Bands page or start your own." : "Not in an official band right now."}</p>
               ) : (
-                p.bands.map((b) => (
-                  <Link key={b.id} href={`/bands/${b.slug}`} className="flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-surface-2">
+                bands.map((b) => (
+                  <Link key={b.id} href={`/bands/${b.slug}`} className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-surface-2">
                     <span className="flex size-10 items-center justify-center rounded-xl font-display font-bold text-black" style={{ background: b.accentColor }}>
                       {b.name.slice(0, 1)}
                     </span>
@@ -178,7 +200,7 @@ export function ProfileView({
 
           {p.upcomingSessions !== null ? (
             <Card>
-              <CardHeader eyebrow="// up next" title="Upcoming sessions" />
+              <CardHeader title="Upcoming sessions" />
               <ul className="space-y-1 p-4">
                 {p.upcomingSessions.length === 0 ? (
                   <li className="text-sm text-ink-3">Nothing booked.</li>
@@ -198,12 +220,12 @@ export function ProfileView({
           ) : null}
 
           <Card>
-            <CardHeader eyebrow="// stage" title="Events" />
+            <CardHeader title="Events" />
             <ul className="space-y-1 p-4">
-              {p.events.length === 0 ? (
+              {events.length === 0 ? (
                 <li className="text-sm text-ink-3">No events yet.</li>
               ) : (
-                p.events.slice(0, 6).map((e) => (
+                events.slice(0, 6).map((e) => (
                   <li key={`${e.id}-${e.role}`}>
                     <Link href={`/events/${e.slug}`} className="flex items-center gap-3 rounded-xl p-1.5 hover:bg-surface-2">
                       <Users className="size-4 shrink-0 text-coral" />

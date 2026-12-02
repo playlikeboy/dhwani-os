@@ -82,7 +82,7 @@ export default async function AdminBookingsPage({
   return (
     <>
       <PageHeader
-        eyebrow="// admin · room bookings"
+        eyebrow="Room bookings"
         title="Bookings"
         description="Approve requests, step in on conflicts, book for members and record attendance."
         actions={

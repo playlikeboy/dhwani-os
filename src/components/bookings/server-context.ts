@@ -19,6 +19,19 @@ export async function loadBookingFormContext(actor: Actor, date?: LocalDate): Pr
     windows: room
       ? c.windows.filter((w) => w.roomId === room.id).map((w) => ({ weekday: w.weekday, startMinute: w.startMinute, endMinute: w.endMinute }))
       : [],
+    overrides: room
+      ? c.overrides
+          .filter((o) => o.roomId === room.id)
+          .map((o) => ({
+            id: o.id,
+            startDate: o.startDate,
+            endDate: o.endDate,
+            startMinute: o.startMinute,
+            endMinute: o.endMinute,
+            title: o.title,
+            kind: o.kind,
+          }))
+      : [],
     latestDate: c.latestDate,
     roomId: room?.id ?? null,
     roomName: room ? `${room.name}${room.location ? ` · ${room.location}` : ""}` : null,

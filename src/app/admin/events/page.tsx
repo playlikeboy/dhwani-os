@@ -12,7 +12,7 @@ export default async function AdminEventsPage() {
   const rows = await listEventsAdmin(db, actor);
   return (
     <div>
-      <PageHeader eyebrow="// stage manager" title="Events" description="Draft, publish and run the club’s events." />
+      <PageHeader eyebrow="Stage manager" title="Events" description="Draft, publish and run the club’s events." />
       <AdminEventList
         events={rows.map((e) => ({
           id: e.id,

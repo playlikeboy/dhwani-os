@@ -4,12 +4,13 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
-import { Card } from "@/components/ui/primitives";
+import { Badge, Card } from "@/components/ui/primitives";
 import { DayStrip } from "@/components/calendar/day-strip";
 import { selectionProblem } from "@/components/calendar/time-grid";
 import { hydrate, type ScheduleData } from "@/components/calendar/types";
 import { getScheduleAction } from "@/server/actions/bookings";
-import { addDays, formatTime, fromLocal, localDateOf, type LocalDate } from "@/lib/time";
+import { overridesForDate } from "@/lib/availability";
+import { addDays, formatHm, formatTime, fromLocal, localDateOf, type LocalDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { BookingForm, type BookingFormContext } from "./booking-form";
 import { BookingSuccess, type BookedSummary } from "./booking-success";
@@ -54,10 +55,12 @@ export function NewBookingFlow({
     for (let m = 0; m < 1440; m += r.slotIncrementMinutes) {
       const start = fromLocal(date, m);
       const end = new Date(start.getTime() + r.defaultDurationMinutes * 60000);
-      if (!selectionProblem({ start, end }, { windows: ctx.windows, rules: r, now, latestDate: ctx.latestDate, data: schedule })) out.push(start);
+      if (!selectionProblem({ start, end }, { windows: ctx.windows, overrides: ctx.overrides, rules: r, now, latestDate: ctx.latestDate, data: schedule })) out.push(start);
     }
     return out;
-  }, [date, schedule, ctx.windows, ctx.latestDate, r]);
+  }, [date, schedule, ctx.windows, ctx.overrides, ctx.latestDate, r]);
+
+  const dayOverrides = React.useMemo(() => overridesForDate(date, ctx.overrides ?? []), [date, ctx.overrides]);
 
   const dots = React.useMemo(() => {
     const m = new Map<LocalDate, number>();
@@ -77,6 +80,15 @@ export function NewBookingFlow({
         <DayStrip start={today} days={r.maxAdvanceDays + 1} value={date} today={today} onChange={setDate} dots={dots} />
         <Card className="p-4">
           <p className="label-mono">{dayLong(fromLocal(date, 0))}</p>
+          {dayOverrides.length > 0 ? (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {dayOverrides.map((o, idx) => (
+                <Badge key={o.id ?? idx} tone="lime">
+                  {o.title || "Special open day"} · {formatHm(o.startMinute)}–{formatHm(o.endMinute)} IST
+                </Badge>
+              ))}
+            </div>
+          ) : null}
           <p className="mt-1 text-sm text-ink-2">
             {slots.length > 0
               ? `${slots.length} free starting times for a ${r.defaultDurationMinutes}-minute session`

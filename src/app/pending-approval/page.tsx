@@ -9,22 +9,22 @@ export const metadata: Metadata = { title: "Membership status" };
 
 const COPY = {
   pending: {
-    eyebrow: "// soundcheck in progress",
+    eyebrow: "Soundcheck in progress",
     title: "Your application is with the club",
     body: "An admin will review your profile soon. You’ll get a notification the moment you’re approved — then the room, bands and everything else unlock.",
   },
   suspended: {
-    eyebrow: "// muted",
+    eyebrow: "Muted",
     title: "Your membership is suspended",
     body: "You can’t use Dhwani OS while the suspension is active.",
   },
   rejected: {
-    eyebrow: "// not this time",
+    eyebrow: "Not this time",
     title: "Your application wasn’t approved",
     body: "If you think this is a mistake, reach out to the club’s executive body.",
   },
   removed: {
-    eyebrow: "// signal ended",
+    eyebrow: "Signal ended",
     title: "You’re no longer a club member",
     body: "Your history is preserved. Contact the club’s executive body to rejoin.",
   },

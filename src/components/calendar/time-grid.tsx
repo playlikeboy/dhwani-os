@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Lock, Users } from "lucide-react";
-import { fitsAvailability, mergeWindows, overlaps } from "@/lib/availability";
+import { fitsAvailability, mergeWindows, overlaps, overridesForDate, windowsForDate, type DateOverride } from "@/lib/availability";
 import { formatDuration, formatHm, formatTime, fromLocal, localDateOf, toLocalParts, weekdayOf, type LocalDate } from "@/lib/time";
 import { haptic, play } from "@/lib/sound";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ export type GridProps = {
   dates: LocalDate[];
   data: ScheduleData;
   windows: Windows;
+  overrides?: DateOverride[];
   rules: BookingRules;
   now: Date;
   latestDate: LocalDate;
@@ -43,14 +44,14 @@ type DragState = { date: LocalDate; anchor: number; cur: number; pointerId: numb
 /** Why a candidate range can't be booked (null = bookable). Mirrors the server rules for instant feedback. */
 export function selectionProblem(
   sel: Selection,
-  opts: { windows: Windows; rules: BookingRules; now: Date; latestDate: LocalDate; data: ScheduleData },
+  opts: { windows: Windows; overrides?: DateOverride[]; rules: BookingRules; now: Date; latestDate: LocalDate; data: ScheduleData },
 ): string | null {
-  const { windows, rules, now, latestDate, data } = opts;
+  const { windows, overrides = [], rules, now, latestDate, data } = opts;
   const minutes = (sel.end.getTime() - sel.start.getTime()) / 60_000;
   if (sel.start.getTime() < now.getTime() + rules.minNoticeMinutes * 60_000) return "Too soon — that time has passed or is inside the notice period";
   if (localDateOf(sel.start) > latestDate) return `You can book up to ${rules.maxAdvanceDays} days ahead`;
   if (minutes > rules.maxDurationMinutes) return `Max ${formatDuration(rules.maxDurationMinutes)} per session`;
-  if (!fitsAvailability(sel.start, sel.end, windows)) return "The room is closed for part of that time";
+  if (!fitsAvailability(sel.start, sel.end, windows, overrides)) return "The room is closed for part of that time";
   const pad = rules.bufferMinutes * 60_000;
   const clash = data.bookings.some(
     (b) => isLive(b) && overlaps({ start: new Date(b.startsAt.getTime() - pad), end: new Date(b.endsAt.getTime() + pad) }, sel),
@@ -107,6 +108,7 @@ export function TimeGrid({
   dates,
   data,
   windows,
+  overrides = [],
   rules,
   now,
   latestDate,
@@ -151,7 +153,7 @@ export function TimeGrid({
   };
 
   const problemFor = (date: LocalDate, s: number, e: number) =>
-    selectionProblem({ start: fromLocal(date, s), end: fromLocal(date, e) }, { windows, rules, now, latestDate, data });
+    selectionProblem({ start: fromLocal(date, s), end: fromLocal(date, e) }, { windows, overrides, rules, now, latestDate, data });
 
   const onDown = (date: LocalDate) => (e: React.PointerEvent<HTMLDivElement>) => {
     if (!canBook || e.button !== 0) return;
@@ -227,6 +229,7 @@ export function TimeGrid({
           {dates.map((d) => {
             const isToday = d === today;
             const wd = weekdayOf(d);
+            const dayOv = overridesForDate(d, overrides);
             return (
               <div key={d} className={cn("flex flex-col items-center gap-0.5 py-2", cols > 1 && "border-l border-line")}>
                 <span className={cn("text-[11px] font-medium uppercase tracking-wider", isToday ? "text-lime-text" : "text-ink-3")}>
@@ -240,6 +243,14 @@ export function TimeGrid({
                 >
                   {Number(d.slice(8))}
                 </span>
+                {dayOv.length > 0 ? (
+                  <span
+                    className="max-w-[92%] truncate rounded-full bg-lime/15 px-1.5 py-0.5 text-[9px] font-semibold text-lime-text"
+                    title={dayOv.map((o) => o.title || "Special open day").join(" · ")}
+                  >
+                    {dayOv[0]!.title || "Open day"}
+                  </span>
+                ) : null}
               </div>
             );
           })}
@@ -281,7 +292,7 @@ export function TimeGrid({
             )}
           </div>
           {dates.map((date) => {
-            const open = merged.get(weekdayOf(date)) ?? [];
+            const open = windowsForDate(date, windows, overrides, merged);
             const closed: Array<[number, number]> = [];
             let c = 0;
             for (const [s, e] of open) {

@@ -52,29 +52,15 @@ export default async function Landing() {
       <main className="relative z-10">
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-10 pt-8 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:pt-16">
           <div>
-            <p className="mb-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#c6f432]">
-              <Equalizer bars={4} className="h-3" /> Music Society of BIT Mesra · est. 1998
+            <p className="mb-4 text-xs font-medium text-[#8fa58a]">
+              Music Society of BIT Mesra · est. 1998
             </p>
-            <h1 className="font-display text-[3rem] font-semibold leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-[5.5rem]">
+            <h1 className="font-display text-[3rem] font-semibold leading-[0.96] tracking-[-0.04em] sm:text-7xl lg:text-[5.25rem]">
               Make music.
               <br />
               Find your people.
               <br />
-              <span className="relative inline-block text-[#c6f432]">
-                Own the stage.
-                <svg viewBox="0 0 300 12" className="absolute -bottom-2 left-0 w-full" aria-hidden>
-                  <path
-                    d="M2 8 Q 40 2 75 7 T 150 6 T 225 7 T 298 5"
-                    fill="none"
-                    stroke="#c6f432"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeDasharray="320"
-                    strokeDashoffset="320"
-                    style={{ animation: "draw 1.2s .4s ease-out forwards" }}
-                  />
-                </svg>
-              </span>
+              Own the stage.
             </h1>
             <p className="mt-7 max-w-lg text-lg text-[#b9b5a6]">
               Dhwani OS is the club’s digital home — room bookings, bands, practice streaks, events and gear, from the
@@ -126,23 +112,22 @@ export default async function Landing() {
         </div>
 
         <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#8fa58a]">// side b · tracklist</p>
-          <h2 className="mt-3 max-w-2xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
+          <p className="text-xs font-medium text-[#8fa58a]">Inside Dhwani OS</p>
+          <h2 className="mt-2 max-w-2xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
             Everything the club runs on, in one place.
           </h2>
           <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
+            {FEATURES.map((f) => (
               <li
                 key={f.title}
-                className="group relative overflow-hidden rounded-3xl border border-[#262622] bg-[#131311] p-6 transition-colors hover:border-[#c6f432]/40"
+                className="group relative overflow-hidden rounded-2xl border border-[#262622] bg-[#131311] p-6 transition-colors hover:border-[#c6f432]/40"
               >
-                <span className="font-mono text-xs text-[#7f7c70]">0{i + 1}</span>
-                <f.icon className="mt-6 size-7 text-[#c6f432] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
+                <f.icon className="size-6 text-[#c6f432]" />
                 <h3 className="mt-4 text-xl font-semibold">{f.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#b9b5a6]">{f.body}</p>
               </li>
             ))}
-            <li className="flex flex-col justify-between rounded-3xl bg-[#c6f432] p-6 text-[#131a05]">
+            <li className="flex flex-col justify-between rounded-2xl bg-[#c6f432] p-6 text-[#131a05]">
               <p className="font-display text-2xl font-semibold leading-tight">“Where words leave off, music begins.”</p>
               <Button asChild variant="ink" className="mt-6 self-start !bg-[#131a05] !text-[#c6f432]">
                 <Link href={cta.href}>

@@ -29,7 +29,7 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6 md:space-y-8">
       <PageHeader
-        eyebrow="// club analytics"
+        eyebrow="Club analytics"
         title="Analytics"
         description="Every number here is computed from real bookings, check-ins and activity records."
         actions={
@@ -83,7 +83,7 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
               <Repeat className="size-5" />
             </span>
             <div>
-              <p className="label-mono">// books the room most</p>
+              <p className="label-mono">Books the room most</p>
               <p className="mt-1 text-lg font-semibold">
                 <Link href={`/bands/${data.topBooking.slug}`} className="hover:underline">
                   {data.topBooking.name}

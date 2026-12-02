@@ -8,7 +8,7 @@ export function UpcomingMeetingsCard({ meetings, className }: { meetings: Meetin
   const next = meetings.filter((m) => m.status === "scheduled").slice(0, 3);
   return (
     <Card className={className}>
-      <CardHeader eyebrow="// club meetings" title="Upcoming meetings" action={<TextLink href="/meetings">All meetings</TextLink>} />
+      <CardHeader eyebrow="Club meetings" title="Upcoming meetings" action={<TextLink href="/meetings">All meetings</TextLink>} />
       {next.length === 0 ? (
         <EmptyState
           art={<Users className="size-10" />}

@@ -31,6 +31,7 @@ import { assertActiveMember, can, loadActor, type Actor } from "../actor";
 import { forbidden, invalid, notFound } from "../errors";
 import { getSettings } from "../settings";
 import { dailyCounts, getMemberStats, type MemberStats } from "./activity-stats";
+import { badgesForUsers, type MemberBadge } from "./badges";
 
 const MINI_WEEKS = 12;
 const STREAK_LOOKBACK_DAYS = 400;
@@ -123,6 +124,7 @@ export type DirectoryMember = {
   experienceLevel: "beginner" | "intermediate" | "advanced" | "professional";
   lookingForBand: boolean;
   clubRole: "super_admin" | "admin" | "moderator" | "member";
+  badges: MemberBadge[];
   bands: MemberBand[];
   /** Sparse day → verified activity count for the last 12 weeks. */
   activity: Record<LocalDate, number>;
@@ -132,15 +134,16 @@ export type DirectoryMember = {
 
 async function decorate(
   db: DB,
-  rows: Array<Omit<DirectoryMember, "bands" | "activity" | "activityCount" | "currentStreak">>,
+  rows: Array<Omit<DirectoryMember, "badges" | "bands" | "activity" | "activityCount" | "currentStreak">>,
   now: Date,
 ): Promise<{ members: DirectoryMember[]; activityFrom: LocalDate; activityTo: LocalDate }> {
   const today = todayLocal(now);
   const activityFrom = addDays(today, -(MINI_WEEKS * 7 - 1));
   const ids = rows.map((r) => r.userId);
-  const [bandMap, counts] = await Promise.all([
+  const [bandMap, counts, badgeMap] = await Promise.all([
     approvedBandsFor(db, ids),
     dailyCounts(db, ids, addDays(today, -STREAK_LOOKBACK_DAYS)),
+    badgesForUsers(db, ids),
   ]);
   const members = rows.map((r) => {
     const all = counts[r.userId] ?? {};
@@ -154,6 +157,7 @@ async function decorate(
     }
     return {
       ...r,
+      badges: badgeMap[r.userId] ?? [],
       bands: bandMap[r.userId] ?? [],
       activity,
       activityCount,
@@ -299,8 +303,9 @@ export async function getMemberProfile(db: DB, viewer: Actor, userId: string, no
   }
 
   const canSeeSessions = isSelf || isAdmin || row.showUpcomingSessions;
-  const [bandMap, stats, sessions, participations, registrations] = await Promise.all([
+  const [bandMap, badgeMap, stats, sessions, participations, registrations] = await Promise.all([
     approvedBandsFor(db, [userId]),
+    badgesForUsers(db, [userId]),
     getMemberStats(db, userId, now),
     canSeeSessions
       ? db
@@ -374,6 +379,7 @@ export async function getMemberProfile(db: DB, viewer: Actor, userId: string, no
     visibility,
     showUpcomingSessions,
     contact: isSelf || isAdmin ? { email, collegeEmail } : null,
+    badges: badgeMap[userId] ?? [],
     bands: bandMap[userId] ?? [],
     stats,
     upcomingSessions: sessions,

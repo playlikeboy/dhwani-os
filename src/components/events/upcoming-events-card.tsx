@@ -12,7 +12,7 @@ export function UpcomingEventsCard({ events, className }: { events: EventSummary
   const next = events.filter((e) => e.status === "published").slice(0, 3);
   return (
     <Card className={className}>
-      <CardHeader eyebrow="// on the calendar" title="Upcoming events" action={<TextLink href="/events">All events</TextLink>} />
+      <CardHeader eyebrow="On the calendar" title="Upcoming events" action={<TextLink href="/events">All events</TextLink>} />
       {next.length === 0 ? (
         <EmptyState
           art={<FloatingNotes className="w-32" />}

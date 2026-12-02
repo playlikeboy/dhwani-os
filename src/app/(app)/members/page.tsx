@@ -73,7 +73,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="// the roster"
+        eyebrow="The roster"
         title="Musicians"
         description="Every active Dhwani member — find a voice, a groove, or your next bandmate."
       />
@@ -83,7 +83,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       <section aria-labelledby="dir-title" className="space-y-5">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="label-mono">// directory</p>
+            <p className="label-mono">Directory</p>
             <h2 id="dir-title" className="text-2xl font-semibold">
               {result.total} {result.total === 1 ? "musician" : "musicians"}
             </h2>

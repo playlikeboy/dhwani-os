@@ -82,13 +82,13 @@ export default async function AdminMeetingPage({ params }: { params: Promise<{ i
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <div className="space-y-5">
           <Card>
-            <CardHeader eyebrow="// rsvp" title="Who’s coming" />
+            <CardHeader eyebrow="RSVP" title="Who’s coming" />
             <div className="p-5">
               <RsvpStats counts={m.counts} />
             </div>
           </Card>
           <Card>
-            <CardHeader eyebrow="// setlist" title="Agenda" />
+            <CardHeader eyebrow="Setlist" title="Agenda" />
             <div className="p-4">
               {m.agenda ? <Agenda text={m.agenda} /> : <p className="px-1 text-sm text-ink-3">No agenda yet. Add one with Edit.</p>}
               {m.description ? <p className="mt-4 whitespace-pre-wrap px-1 text-sm text-ink-2">{m.description}</p> : null}
@@ -97,7 +97,7 @@ export default async function AdminMeetingPage({ params }: { params: Promise<{ i
         </div>
         <div className="space-y-5">
           <Card>
-            <CardHeader eyebrow="// guest list" title={`Participants · ${m.participants?.length ?? 0}`} />
+            <CardHeader eyebrow="Guest list" title={`Participants · ${m.participants?.length ?? 0}`} />
             {m.participants && m.participants.length > 0 ? (
               <ul className="max-h-[28rem] space-y-0.5 overflow-auto p-3">
                 {m.participants.map((p) => (
@@ -117,7 +117,7 @@ export default async function AdminMeetingPage({ params }: { params: Promise<{ i
             )}
           </Card>
           <Card>
-            <CardHeader eyebrow="// automation" title="Reminders" />
+            <CardHeader eyebrow="Automation" title="Reminders" />
             <ul className="space-y-1 p-4 text-sm">
               {(m.reminders ?? []).length === 0 ? (
                 <li className="text-ink-3">{m.status === "draft" ? "Scheduled when you publish." : "No reminders pending."}</li>

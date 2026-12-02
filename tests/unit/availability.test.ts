@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_WEEKLY_WINDOWS, buildDayGrid, fitsAvailability, nextAvailableStarts, splitByLocalDay } from "@/lib/availability";
+import { DEFAULT_WEEKLY_WINDOWS, buildDayGrid, fitsAvailability, nextAvailableStarts, splitByLocalDay, windowsForDate } from "@/lib/availability";
+import { BIT_MESRA_CALENDAR_2026_2027 } from "@/lib/bit-calendar";
 import { addDays, fromLocal, localDateOf, parseHm, startOfWeek, weekdayOf } from "@/lib/time";
+import { openOverrideSchema } from "@/lib/validation/booking";
 
 const W = DEFAULT_WEEKLY_WINDOWS;
 // 2026-12-07 is a Monday.
@@ -103,5 +105,67 @@ describe("slot grid", () => {
       limit: 2,
     });
     expect(next.map((n) => n.start.getTime())).toEqual([at(MON, "18:30").getTime(), at(MON, "19:30").getTime()]);
+  });
+});
+
+describe("holiday, vacation & whole-day overrides", () => {
+  it("opens full weekday hours when covered by a whole-day override", () => {
+    const ov = [{ startDate: MON, endDate: MON, startMinute: 0, endMinute: 1440, title: "Holiday", kind: "holiday" }];
+    expect(windowsForDate(MON, W, ov)).toEqual([[0, 1440]]);
+    expect(fitsAvailability(at(MON, "10:00"), at(MON, "15:00"), W, ov)).toBe(true);
+    expect(fitsAvailability(at(MON, "00:00"), at(MON, "24:00"), W, ov)).toBe(true);
+    expect(fitsAvailability(at("2026-12-08", "10:00"), at("2026-12-08", "12:00"), W, ov)).toBe(false);
+  });
+
+  it("merges partial daytime overrides seamlessly into weekly windows", () => {
+    const ov = [{ startDate: MON, endDate: MON, startMinute: 480, endMinute: 720, title: "Half-day break", kind: "special" }];
+    expect(windowsForDate(MON, W, ov)).toEqual([
+      [0, 720],
+      [1050, 1440],
+    ]);
+    expect(fitsAvailability(at(MON, "07:00"), at(MON, "10:30"), W, ov)).toBe(true);
+    expect(fitsAvailability(at(MON, "12:00"), at(MON, "14:00"), W, ov)).toBe(false);
+  });
+
+  it("unlocks class hours in buildDayGrid and nextAvailableStarts during holidays", () => {
+    const ov = [{ startDate: MON, endDate: MON, startMinute: 0, endMinute: 1440, title: "Fest", kind: "event" }];
+    const grid = buildDayGrid({
+      date: MON,
+      windows: W,
+      overrides: ov,
+      busy: [],
+      increment: 30,
+      now: at(MON, "05:00"),
+      minNoticeMinutes: 30,
+    });
+    expect(grid.find((s) => s.minute === parseHm("12:00"))!.state).toBe("available");
+    const next = nextAvailableStarts({
+      from: at(MON, "10:00"),
+      horizonDays: 2,
+      durationMinutes: 60,
+      increment: 30,
+      windows: W,
+      overrides: ov,
+      busy: [],
+      limit: 1,
+    });
+    expect(next[0]!.start.getTime()).toBe(at(MON, "10:00").getTime());
+  });
+});
+
+describe("BIT Mesra 2026-2027 academic calendar seed", () => {
+  it("contains valid entries including full Dec vacations and 3-month summer vacation", () => {
+    for (const entry of BIT_MESRA_CALENDAR_2026_2027) {
+      expect(openOverrideSchema.safeParse(entry).success).toBe(true);
+    }
+    // Full December 2026 & December 2027 winter vacations
+    expect(fitsAvailability(at("2026-12-09", "11:00"), at("2026-12-09", "16:00"), W, BIT_MESRA_CALENDAR_2026_2027)).toBe(true);
+    expect(fitsAvailability(at("2027-12-15", "09:00"), at("2027-12-15", "17:00"), W, BIT_MESRA_CALENDAR_2026_2027)).toBe(true);
+    // 3-month summer vacation (May 7 – Aug 6, 2027) opens weekdays whole day
+    expect(fitsAvailability(at("2027-06-15", "10:00"), at("2027-06-15", "17:00"), W, BIT_MESRA_CALENDAR_2026_2027)).toBe(true);
+    // Republic Day 2027 (Tuesday)
+    expect(fitsAvailability(at("2027-01-26", "00:00"), at("2027-01-26", "24:00"), W, BIT_MESRA_CALENDAR_2026_2027)).toBe(true);
+    // Normal teaching weekday in April 2027 stays restricted during class hours
+    expect(fitsAvailability(at("2027-04-07", "11:00"), at("2027-04-07", "13:00"), W, BIT_MESRA_CALENDAR_2026_2027)).toBe(false);
   });
 });

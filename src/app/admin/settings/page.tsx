@@ -15,7 +15,7 @@ export default async function AdminSettingsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="// mixing desk"
+        eyebrow="Mixing desk"
         title="Club settings"
         description="Every change is validated on the server and recorded in the audit log."
         actions={

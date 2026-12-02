@@ -124,7 +124,7 @@
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), var(--font-body), ui-sans-serif, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
-  --radius-card: 1.25rem;
+  --radius-card: 1rem;
   --shadow-card: var(--shadow);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-eq: eq 1.1s ease-in-out infinite;
@@ -246,12 +246,11 @@
 }
 
 @layer components {
-  /* Terminal-style micro label, echoing the club site's "// SIGNAL_FLOW" voice */
   .label-mono {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
     color: var(--ink-3);
   }
   .card {

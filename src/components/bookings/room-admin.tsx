@@ -1,28 +1,44 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CalendarOff, Copy, Lock, Plus, Printer, RotateCcw, Save, Trash2, X } from "lucide-react";
+import { CalendarDays, CalendarOff, Copy, Lock, Plus, Printer, RotateCcw, Save, Sparkles, Sun, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Field, Input, SwitchRow, Textarea } from "@/components/ui/form";
+import { Field, Input, Select, SwitchRow, Textarea } from "@/components/ui/form";
 import { ConfirmDialog } from "@/components/ui/modal";
 import { Badge, Card } from "@/components/ui/primitives";
 import { HATCH } from "@/components/calendar/types";
 import {
   cancelRoomBlockAction,
+  createOpenOverrideAction,
   createRoomBlockAction,
+  deleteOpenOverrideAction,
+  openWholeDayTodayAction,
   rotateCheckInCodeAction,
+  seedBitMesraCalendarAction,
   setWeeklyAvailabilityAction,
   updateRoomAction,
 } from "@/server/actions/bookings";
 import { WEEKDAY_NAMES } from "@/lib/availability";
-import { formatHm, formatRange, fromLocal, parseHm, todayLocal } from "@/lib/time";
+import { OPEN_OVERRIDE_KINDS, type OpenOverrideKind } from "@/lib/validation/booking";
+import { formatHm, formatRange, fromLocal, parseHm, todayLocal, type LocalDate } from "@/lib/time";
 import { play } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
 type Win = { weekday: number; startMinute: number; endMinute: number };
 type Row = { key: number; start: string; end: string };
 type Block = { id: string; startsAt: Date; endsAt: Date; reason: string; cancelledAt: Date | null; createdByName: string };
+type OpenOverride = {
+  id: string;
+  startDate: LocalDate;
+  endDate: LocalDate;
+  kind: string;
+  title: string;
+  startMinute: number;
+  endMinute: number;
+  isActive: boolean;
+  createdByName: string | null;
+};
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 let seq = 0;
@@ -410,9 +426,244 @@ function Blocks({ roomId, blocks }: { roomId: string; blocks: Block[] }) {
   );
 }
 
+const KIND_LABEL: Record<string, string> = {
+  holiday: "Holiday",
+  vacation: "Vacation",
+  event: "Campus event",
+  special: "Special open day",
+};
+
+function OpenOverridesEditor({ roomId, overrides }: { roomId: string; overrides: OpenOverride[] }) {
+  const { busy, exec } = useExec();
+  const today = todayLocal();
+  const [todayLabel, setTodayLabel] = React.useState("");
+  const [form, setForm] = React.useState({
+    startDate: today,
+    endDate: today,
+    kind: "holiday" as OpenOverrideKind,
+    title: "",
+    wholeDay: true,
+    start: "08:00",
+    end: "17:30",
+  });
+
+  const openToday = async () => {
+    const res = await exec("today", () => openWholeDayTodayAction(roomId, todayLabel.trim() || undefined, "holiday"));
+    if (res) setTodayLabel("");
+  };
+
+  const seedCalendar = async () => {
+    const res = await exec("seed", () => seedBitMesraCalendarAction(roomId));
+    if (res) {
+      toast.success(
+        res.inserted > 0
+          ? `Added ${res.inserted} BIT Mesra 2026–2027 holiday & vacation entries`
+          : "All BIT Mesra 2026–2027 entries are already present",
+      );
+    }
+  };
+
+  const addCustom = async () => {
+    let startMinute = 0;
+    let endMinute = 1440;
+    if (!form.wholeDay) {
+      try {
+        startMinute = parseHm(form.start);
+        endMinute = parseHm(form.end);
+      } catch {
+        toast.error("Use valid HH:MM times (or 24:00 for midnight)");
+        return;
+      }
+      if (endMinute <= startMinute) {
+        toast.error("End time must be after start time");
+        return;
+      }
+    }
+    const res = await exec("override", () =>
+      createOpenOverrideAction({
+        roomId,
+        startDate: form.startDate,
+        endDate: form.endDate,
+        kind: form.kind,
+        title: form.title,
+        startMinute,
+        endMinute,
+      }),
+    );
+    if (res) setForm((f) => ({ ...f, title: "" }));
+  };
+
+  return (
+    <Card className="p-5">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="label-mono">Holidays, vacations & special hours</p>
+          <h2 className="text-xl font-semibold">Whole-day & event overrides</h2>
+          <p className="mt-1 text-sm text-ink-3">
+            Lift weekday class-hour limits for holidays, fests, or semester breaks so members can book across the whole day (00:00–24:00 IST).
+          </p>
+        </div>
+        <Button variant="secondary" onClick={seedCalendar} loading={busy === "seed"}>
+          <CalendarDays className="size-4" /> Seed BIT Mesra 2026–27 calendar
+        </Button>
+      </div>
+
+      {/* One-click open whole day today */}
+      <div className="mb-5 flex flex-col gap-2 rounded-2xl border border-lime-text/30 bg-lime/10 p-3.5 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-ink">Open the room all day today ({today})</p>
+          <p className="text-xs text-ink-3">Instantly opens 00:00–24:00 IST today without editing weekly recurring hours.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            value={todayLabel}
+            onChange={(e) => setTodayLabel(e.target.value)}
+            placeholder="Reason (optional, e.g. Tech Fest)"
+            maxLength={100}
+            className="h-9 w-56 bg-surface"
+          />
+          <Button onClick={openToday} loading={busy === "today"} size="sm">
+            <Sun className="size-4" /> Open whole day today
+          </Button>
+        </div>
+      </div>
+
+      {/* Add date or date-range override */}
+      <div className="rounded-2xl border border-line bg-surface-2/60 p-4">
+        <p className="mb-3 text-sm font-semibold">Add a holiday, vacation or event range</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label="From date">
+            <Input
+              type="date"
+              value={form.startDate}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  startDate: e.target.value,
+                  endDate: e.target.value > f.endDate ? e.target.value : f.endDate,
+                }))
+              }
+            />
+          </Field>
+          <Field label="To date">
+            <Input
+              type="date"
+              value={form.endDate}
+              onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
+            />
+          </Field>
+          <Field label="Category">
+            <Select value={form.kind} onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value as OpenOverrideKind }))}>
+              {OPEN_OVERRIDE_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {KIND_LABEL[k] ?? k}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Label">
+            <Input
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              placeholder="e.g. Winter Break, BITOTSAV"
+              maxLength={100}
+            />
+          </Field>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <SwitchRow
+              label="Whole day (00:00 – 24:00)"
+              description="Opens all 24 hours; toggle off for custom extra hours."
+              checked={form.wholeDay}
+              onCheckedChange={(checked) => setForm((f) => ({ ...f, wholeDay: checked }))}
+            />
+            {!form.wholeDay ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={form.start}
+                  onChange={(e) => setForm((f) => ({ ...f, start: e.target.value }))}
+                  className="h-9 w-24 font-mono text-sm"
+                  aria-label="Extra hours start"
+                />
+                <span className="text-xs text-ink-3">to</span>
+                <Input
+                  value={form.end}
+                  onChange={(e) => setForm((f) => ({ ...f, end: e.target.value }))}
+                  className="h-9 w-24 font-mono text-sm"
+                  aria-label="Extra hours end"
+                />
+              </div>
+            ) : null}
+          </div>
+          <Button onClick={addCustom} loading={busy === "override"} disabled={form.title.trim().length < 2}>
+            <Plus className="size-4" /> Add open override
+          </Button>
+        </div>
+      </div>
+
+      {/* Scheduled overrides list */}
+      <div className="mt-5">
+        <p className="label-mono mb-2">Active & upcoming holidays and vacations ({overrides.length})</p>
+        {overrides.length === 0 ? (
+          <p className="text-sm text-ink-3">
+            No upcoming holiday or vacation overrides yet. Click “Seed BIT Mesra 2026–27 calendar” above to load all academic breaks and holidays.
+          </p>
+        ) : (
+          <ul className="max-h-96 divide-y divide-line overflow-y-auto pr-1">
+            {overrides.map((o) => {
+              const allDay = o.startMinute === 0 && o.endMinute === 1440;
+              const sameDay = o.startDate === o.endDate;
+              const isActiveToday = o.startDate <= today && today <= o.endDate;
+              return (
+                <li key={o.id} className="flex items-center gap-3 py-2.5">
+                  <span
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-xl",
+                      isActiveToday ? "bg-lime text-lime-ink" : "bg-surface-2 text-ink-2",
+                    )}
+                  >
+                    {o.kind === "vacation" ? <Sparkles className="size-4" /> : <CalendarDays className="size-4" />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="truncate text-sm font-semibold">{o.title}</p>
+                      <Badge tone={o.kind === "vacation" ? "lime" : o.kind === "event" ? "coral" : "neutral"}>
+                        {KIND_LABEL[o.kind] ?? o.kind}
+                      </Badge>
+                      {isActiveToday ? <Badge tone="lime">Active today</Badge> : null}
+                    </div>
+                    <p className="text-xs text-ink-3">
+                      {sameDay ? o.startDate : `${o.startDate} → ${o.endDate}`} ·{" "}
+                      {allDay ? "All day (00:00–24:00 IST)" : `${formatHm(o.startMinute)}–${formatHm(o.endMinute)} IST`}
+                      {o.createdByName ? ` · added by ${o.createdByName}` : ""}
+                    </p>
+                  </div>
+                  <ConfirmDialog
+                    trigger={
+                      <Button variant="ghost" size="icon-sm" aria-label={`Remove ${o.title}`}>
+                        <Trash2 />
+                      </Button>
+                    }
+                    title="Remove this open-day override?"
+                    description={`“${o.title}” will revert to the normal weekly room schedule. Existing bookings aren’t deleted automatically.`}
+                    confirmLabel="Remove"
+                    onConfirm={async () => Boolean(await exec("del-override", () => deleteOpenOverrideAction(o.id)))}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 export function RoomAdmin(props: {
   room: { id: string; name: string; description: string | null; location: string | null; capacity: number; isActive: boolean };
   windows: Win[];
+  overrides: OpenOverride[];
   code: string;
   checkInUrl: string;
   qrSvg: string;
@@ -421,6 +672,7 @@ export function RoomAdmin(props: {
   return (
     <div className="space-y-5">
       <ScheduleEditor roomId={props.room.id} windows={props.windows} />
+      <OpenOverridesEditor roomId={props.room.id} overrides={props.overrides} />
       <div className="grid gap-5 lg:grid-cols-2">
         <CheckInCode roomId={props.room.id} roomName={props.room.name} code={props.code} url={props.checkInUrl} qrSvg={props.qrSvg} />
         <RoomInfo room={props.room} />

@@ -1,8 +1,8 @@
 "use client";
 import * as React from "react";
 import { motion } from "motion/react";
-import { mergeWindows } from "@/lib/availability";
-import { addDays, weekdayOf, type LocalDate } from "@/lib/time";
+import { mergeWindows, overridesForDate, windowsForDate, type DateOverride } from "@/lib/availability";
+import { addDays, type LocalDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { clipToDay, occupies, type ScheduleData, type Windows } from "./types";
 
@@ -13,6 +13,7 @@ export function MonthView({
   anchor,
   data,
   windows,
+  overrides = [],
   today,
   onPick,
 }: {
@@ -20,6 +21,7 @@ export function MonthView({
   anchor: LocalDate;
   data: ScheduleData;
   windows: Windows;
+  overrides?: DateOverride[];
   today: LocalDate;
   onPick: (d: LocalDate) => void;
 }) {
@@ -38,7 +40,8 @@ export function MonthView({
       </div>
       <div className="grid grid-cols-7">
         {days.map((d, i) => {
-          const available = (merged.get(weekdayOf(d)) ?? []).reduce((s, [a, b]) => s + (b - a), 0);
+          const dayOverrides = overridesForDate(d, overrides);
+          const available = windowsForDate(d, windows, overrides, merged).reduce((s, [a, b]) => s + (b - a), 0);
           let booked = 0;
           let mine = 0;
           let count = 0;
@@ -79,6 +82,15 @@ export function MonthView({
                 {mine > 0 ? <span className="size-2 rounded-full bg-lime-text" title="You have a session" /> : null}
               </span>
               <span className="hidden flex-col gap-0.5 sm:flex">
+                {dayOverrides.slice(0, 1).map((o, idx) => (
+                  <span
+                    key={o.id ?? `${d}-${idx}`}
+                    className="truncate rounded bg-lime/15 px-1 text-[10px] font-semibold text-lime-text"
+                    title={o.title || "Open day"}
+                  >
+                    {o.title || "Open day"}
+                  </span>
+                ))}
                 {evs.slice(0, 1).map((e) => (
                   <span key={e.id} className="truncate rounded px-1 text-[10px] font-semibold text-white" style={{ background: e.accentColor }}>
                     ★ {e.title}

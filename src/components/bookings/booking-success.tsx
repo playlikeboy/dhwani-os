@@ -46,7 +46,7 @@ export function BookingSuccess({ booking, onAnother }: { booking: BookedSummary;
       ))}
       <SuccessBurst />
       <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}>
-        <p className="label-mono mt-8">{pending ? "// sent for approval" : "// you’re on the schedule"}</p>
+        <p className="label-mono mt-8">{pending ? "Sent for approval" : "You’re on the schedule"}</p>
         <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{pending ? "Request sent!" : "Room booked!"}</h2>
         <div className="card mx-auto mt-6 w-full max-w-sm p-4 text-left">
           <p className="font-display text-lg font-semibold">{booking.title}</p>

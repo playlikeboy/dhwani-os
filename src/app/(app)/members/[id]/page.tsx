@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
 import { ProfileView } from "@/components/profile/profile-view";
-import { parseRange } from "@/components/activity/range-tabs";
+import { parseRange } from "@/lib/contribution";
 import { AppError } from "@/server/errors";
 import { requireMember } from "@/server/session";
 import { getMemberProfile } from "@/server/services/directory";

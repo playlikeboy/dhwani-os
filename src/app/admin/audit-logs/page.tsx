@@ -38,7 +38,7 @@ export default async function AuditPage({
   };
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="// append-only" title="Audit log" description={`${res.total} recorded actions. Entries can’t be edited or deleted.`} />
+      <PageHeader eyebrow="Append-only" title="Audit log" description={`${res.total} recorded actions. Entries can’t be edited or deleted.`} />
       <div className="grid gap-2 sm:grid-cols-[1fr_14rem]">
         <SearchBox placeholder="Search action, actor or id…" />
         <AuditTypeFilter types={res.entityTypes} />

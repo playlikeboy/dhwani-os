@@ -240,7 +240,7 @@ function Requests({ band }: { band: BandProfile }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-3">
-        <p className="label-mono">// join requests</p>
+        <p className="label-mono">Join requests</p>
         {band.pendingRequests.length === 0 ? (
           <p className="rounded-2xl bg-surface-2 p-4 text-sm text-ink-3">No one is knocking right now.</p>
         ) : (
@@ -286,7 +286,7 @@ function Requests({ band }: { band: BandProfile }) {
         )}
       </div>
       <div className="space-y-3">
-        <p className="label-mono">// invite a musician</p>
+        <p className="label-mono">Invite a musician</p>
         <Select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Invite as">
           <option value="">Invite for any role</option>
           {MUSICAL_ROLES.map((r) => (

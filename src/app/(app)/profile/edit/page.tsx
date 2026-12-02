@@ -15,7 +15,7 @@ export default async function EditProfilePage() {
   if (!p) notFound();
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader eyebrow="// re-tune" title="Edit profile" description="Keep your sound up to date so the right people find you." />
+      <PageHeader eyebrow="Re-tune" title="Edit profile" description="Keep your sound up to date so the right people find you." />
       <ProfileForm
         image={actor.image}
         initial={{

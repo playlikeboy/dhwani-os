@@ -5,6 +5,7 @@ import { ArrowLeft, Mail, MailCheck } from "lucide-react";
 import { db } from "@/db";
 import { Avatar, BatchBadge, Badge, Card, CardHeader, Stat } from "@/components/ui/primitives";
 import { RoleIcon } from "@/components/music/art";
+import { ClubBadgePill } from "@/components/badges/club-badge";
 import { StateBadge } from "@/components/admin/state-badge";
 import { MemberActions } from "@/components/admin/member-actions";
 import { AuditEntry } from "@/components/admin/audit-entry";
@@ -14,6 +15,7 @@ import { formatDay, formatDayLong, formatRange } from "@/lib/time";
 import { batchBadge } from "@/lib/utils";
 import { AppError } from "@/server/errors";
 import { requireAdmin } from "@/server/session";
+import { listBadges } from "@/server/services/badges";
 import { getMemberAdmin } from "@/server/services/members-admin";
 
 export const metadata: Metadata = { title: "Member" };
@@ -24,8 +26,9 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
   const actor = await requireAdmin("members.view");
   const { id } = await params;
   let m;
+  let allBadges;
   try {
-    m = await getMemberAdmin(db, actor, id);
+    [m, allBadges] = await Promise.all([getMemberAdmin(db, actor, id), listBadges(db)]);
   } catch (err) {
     if (err instanceof AppError && err.code === "NOT_FOUND") notFound();
     throw err;
@@ -49,6 +52,9 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
             <StateBadge state={m.state} />
             {m.roomBan ? <Badge tone="coral">Room access revoked</Badge> : null}
             {m.role !== "member" ? <Badge tone="sage">{ROLE_LABEL[m.role]}</Badge> : null}
+            {m.badges.map((b) => (
+              <ClubBadgePill key={b.id} name={b.name} icon={b.icon} tone={b.tone} note={b.note} />
+            ))}
           </div>
           {pr && pr.fullName !== name ? <p className="text-sm text-ink-2">{pr.fullName}</p> : null}
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
@@ -120,11 +126,13 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
         viewer={{ role: actor.role, permissions: [...actor.permissions] }}
         overrides={m.permissionOverrides.map((o) => ({ permission: o.permission, granted: o.granted }))}
         effective={m.effectivePermissions}
+        badges={m.badges}
+        allBadges={allBadges}
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader eyebrow="// history" title="Moderation" />
+          <CardHeader eyebrow="History" title="Moderation" />
           <ul className="space-y-2 p-4">
             {m.moderation.length === 0 ? (
               <li className="text-sm text-ink-3">Clean record.</li>
@@ -152,7 +160,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
         </Card>
 
         <Card>
-          <CardHeader eyebrow="// bands" title="Band memberships" />
+          <CardHeader eyebrow="Bands" title="Band memberships" />
           <ul className="space-y-1 p-4">
             {m.bands.length === 0 ? (
               <li className="text-sm text-ink-3">No bands.</li>
@@ -176,7 +184,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
         </Card>
 
         <Card>
-          <CardHeader eyebrow="// room" title="Recent bookings" />
+          <CardHeader eyebrow="Room" title="Recent bookings" />
           <ul className="space-y-1 p-4">
             {m.recentBookings.length === 0 ? (
               <li className="text-sm text-ink-3">No bookings.</li>
@@ -202,7 +210,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
         </Card>
 
         <Card>
-          <CardHeader eyebrow="// audit" title="Audit trail" />
+          <CardHeader eyebrow="Audit" title="Audit trail" />
           <div className="p-2">
             {m.audit.length === 0 ? <p className="p-3 text-sm text-ink-3">Nothing logged.</p> : m.audit.map((a) => <AuditEntry key={a.id} item={a} />)}
           </div>

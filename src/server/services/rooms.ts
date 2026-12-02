@@ -2,13 +2,13 @@
  * Rooms: configuration, weekly schedule, maintenance blocks and the check-in code.
  * The check-in code is only ever returned by getRoomAdmin / rotateCheckInCode.
  */
-import { and, asc, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
 import type { DB, Executor } from "@/db";
-import { bookings, roomAvailability, roomBlocks, rooms, userProfiles, users } from "@/db/schema";
-import { fitsAvailability, type WeeklyWindow } from "@/lib/availability";
-import { formatRange } from "@/lib/time";
-import { roomBlockSchema, roomPatchSchema, weeklyWindowsSchema } from "@/lib/validation/booking";
-import { sql } from "drizzle-orm";
+import { bookings, roomAvailability, roomBlocks, roomOpenOverrides, rooms, userProfiles, users } from "@/db/schema";
+import { fitsAvailability, type DateOverride, type WeeklyWindow } from "@/lib/availability";
+import { BIT_MESRA_CALENDAR_2026_2027 } from "@/lib/bit-calendar";
+import { formatRange, todayLocal, type LocalDate } from "@/lib/time";
+import { openOverrideSchema, roomBlockSchema, roomPatchSchema, weeklyWindowsSchema } from "@/lib/validation/booking";
 import { assertActiveMember, assertCan, type Actor } from "../actor";
 import { audit } from "../audit";
 import { newCheckInCode } from "../baseline";
@@ -44,6 +44,28 @@ async function windowsOf(db: Executor, roomId: string): Promise<WeeklyWindow[]> 
     .from(roomAvailability)
     .where(eq(roomAvailability.roomId, roomId))
     .orderBy(asc(roomAvailability.weekday), asc(roomAvailability.startMinute));
+}
+
+async function overridesOf(db: Executor, roomId: string): Promise<DateOverride[]> {
+  try {
+    return await db
+      .select({
+        id: roomOpenOverrides.id,
+        startDate: roomOpenOverrides.startDate,
+        endDate: roomOpenOverrides.endDate,
+        startMinute: roomOpenOverrides.startMinute,
+        endMinute: roomOpenOverrides.endMinute,
+        title: roomOpenOverrides.title,
+        kind: roomOpenOverrides.kind,
+      })
+      .from(roomOpenOverrides)
+      .where(and(eq(roomOpenOverrides.roomId, roomId), eq(roomOpenOverrides.isActive, true)))
+      .orderBy(asc(roomOpenOverrides.startDate), asc(roomOpenOverrides.startMinute));
+  } catch (err) {
+    const code = err && typeof err === "object" && "code" in err ? (err as { code?: string }).code : undefined;
+    if (code === "42P01") return [];
+    throw err;
+  }
 }
 
 /** Rooms as members see them (no check-in code). */
@@ -129,11 +151,12 @@ export async function setWeeklyAvailability(db: DB, actor: Actor, roomId: string
     await tx.delete(roomAvailability).where(eq(roomAvailability.roomId, roomId));
     if (data.length > 0) await tx.insert(roomAvailability).values(data.map((w) => ({ ...w, roomId })));
     const after = await windowsOf(tx, roomId);
+    const overrides = await overridesOf(tx, roomId);
     const upcoming = await tx
       .select({ id: bookings.id, startsAt: bookings.startsAt, endsAt: bookings.endsAt })
       .from(bookings)
       .where(and(eq(bookings.roomId, roomId), inArray(bookings.status, ["pending", "confirmed"]), gt(bookings.endsAt, now)));
-    const outside = upcoming.filter((b) => !fitsAvailability(b.startsAt, b.endsAt, after)).map((b) => b.id);
+    const outside = upcoming.filter((b) => !fitsAvailability(b.startsAt, b.endsAt, after, overrides)).map((b) => b.id);
     await audit(tx, {
       actorId: actor.userId,
       action: "room.set_availability",
@@ -263,4 +286,166 @@ export async function rotateCheckInCode(db: DB, actor: Actor, roomId: string) {
   if (res.length === 0) throw notFound("Room");
   await audit(db, { actorId: actor.userId, action: "room.rotate_check_in_code", entityType: "room", entityId: roomId });
   return { roomId, checkInCode: code };
+}
+
+/* ───────────────────────────── holiday & special-open overrides ───────────────────────────── */
+
+export type RoomOpenOverrideRow = {
+  id: string;
+  roomId: string;
+  startDate: LocalDate;
+  endDate: LocalDate;
+  kind: string;
+  title: string;
+  startMinute: number;
+  endMinute: number;
+  isActive: boolean;
+  createdAt: Date;
+  createdByName: string | null;
+};
+
+/** Special open days / vacations / holidays for the admin screen or active members. */
+export async function listOpenOverrides(
+  db: Executor,
+  actor: Actor,
+  opts: { roomId?: string; includePast?: boolean; includeInactive?: boolean } = {},
+  now: Date = new Date(),
+): Promise<RoomOpenOverrideRow[]> {
+  assertActiveMember(actor);
+  const today = todayLocal(now);
+  const admin = actor.permissions.has("rooms.manage");
+  const includePast = admin && opts.includePast;
+  const includeInactive = admin && opts.includeInactive;
+  try {
+    return await db
+      .select({
+        id: roomOpenOverrides.id,
+        roomId: roomOpenOverrides.roomId,
+        startDate: roomOpenOverrides.startDate,
+        endDate: roomOpenOverrides.endDate,
+        kind: roomOpenOverrides.kind,
+        title: roomOpenOverrides.title,
+        startMinute: roomOpenOverrides.startMinute,
+        endMinute: roomOpenOverrides.endMinute,
+        isActive: roomOpenOverrides.isActive,
+        createdAt: roomOpenOverrides.createdAt,
+        createdByName: sql<string | null>`coalesce(${userProfiles.displayName}, ${users.name})`,
+      })
+      .from(roomOpenOverrides)
+      .leftJoin(users, eq(users.id, roomOpenOverrides.createdBy))
+      .leftJoin(userProfiles, eq(userProfiles.userId, roomOpenOverrides.createdBy))
+      .where(
+        and(
+          opts.roomId ? eq(roomOpenOverrides.roomId, opts.roomId) : undefined,
+          includePast ? undefined : gte(roomOpenOverrides.endDate, today),
+          includeInactive ? undefined : eq(roomOpenOverrides.isActive, true),
+        ),
+      )
+      .orderBy(asc(roomOpenOverrides.startDate), asc(roomOpenOverrides.startMinute))
+      .limit(200);
+  } catch (err) {
+    const code = err && typeof err === "object" && "code" in err ? (err as { code?: string }).code : undefined;
+    if (code === "42P01") return [];
+    throw err;
+  }
+}
+
+/** Open the room for extra hours (or the whole day 00:00–24:00) on a holiday, event, or break. */
+export async function createOpenOverride(db: DB, actor: Actor, input: unknown) {
+  assertCan(actor, "rooms.manage");
+  const data = parse(openOverrideSchema, input);
+  return db.transaction(async (tx) => {
+    const [room] = data.roomId
+      ? await tx.select({ id: rooms.id }).from(rooms).where(eq(rooms.id, data.roomId))
+      : await tx.select({ id: rooms.id }).from(rooms).orderBy(asc(rooms.createdAt)).limit(1);
+    if (!room) throw notFound("Room");
+    const [created] = await tx
+      .insert(roomOpenOverrides)
+      .values({
+        roomId: room.id,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        kind: data.kind,
+        title: data.title,
+        startMinute: data.startMinute,
+        endMinute: data.endMinute,
+        createdBy: actor.userId,
+      })
+      .returning();
+    await audit(tx, {
+      actorId: actor.userId,
+      action: "room.open_override_create",
+      entityType: "room_open_override",
+      entityId: created!.id,
+      metadata: {
+        roomId: room.id,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        kind: data.kind,
+        title: data.title,
+        startMinute: data.startMinute,
+        endMinute: data.endMinute,
+      },
+    });
+    return created!;
+  });
+}
+
+export async function deleteOpenOverride(db: DB, actor: Actor, overrideId: string) {
+  assertCan(actor, "rooms.manage");
+  return db.transaction(async (tx) => {
+    const [removed] = await tx.delete(roomOpenOverrides).where(eq(roomOpenOverrides.id, overrideId)).returning();
+    if (!removed) throw notFound("Open schedule override");
+    await audit(tx, {
+      actorId: actor.userId,
+      action: "room.open_override_delete",
+      entityType: "room_open_override",
+      entityId: overrideId,
+      metadata: { roomId: removed.roomId, title: removed.title, startDate: removed.startDate, endDate: removed.endDate },
+    });
+    return removed;
+  });
+}
+
+/** Idempotently insert the BIT Mesra 2026–2027 holiday & vacation calendar for a room. */
+export async function seedBitMesraCalendar(db: DB, actor: Actor, roomId?: string) {
+  assertCan(actor, "rooms.manage");
+  return db.transaction(async (tx) => {
+    const [room] = roomId
+      ? await tx.select({ id: rooms.id }).from(rooms).where(eq(rooms.id, roomId))
+      : await tx.select({ id: rooms.id }).from(rooms).where(eq(rooms.isActive, true)).orderBy(asc(rooms.createdAt)).limit(1);
+    if (!room) throw notFound("Room");
+    const existing = await tx
+      .select({
+        startDate: roomOpenOverrides.startDate,
+        endDate: roomOpenOverrides.endDate,
+        title: roomOpenOverrides.title,
+      })
+      .from(roomOpenOverrides)
+      .where(eq(roomOpenOverrides.roomId, room.id));
+    const seen = new Set(existing.map((e) => `${e.startDate}|${e.endDate}|${e.title}`));
+    const missing = BIT_MESRA_CALENDAR_2026_2027.filter((e) => !seen.has(`${e.startDate}|${e.endDate}|${e.title}`));
+    if (missing.length > 0) {
+      await tx.insert(roomOpenOverrides).values(
+        missing.map((e) => ({
+          roomId: room.id,
+          startDate: e.startDate,
+          endDate: e.endDate,
+          kind: e.kind,
+          title: e.title,
+          startMinute: e.startMinute,
+          endMinute: e.endMinute,
+          createdBy: actor.userId,
+        })),
+      );
+    }
+    await audit(tx, {
+      actorId: actor.userId,
+      action: "room.seed_calendar",
+      entityType: "room",
+      entityId: room.id,
+      metadata: { inserted: missing.length, total: BIT_MESRA_CALENDAR_2026_2027.length },
+    });
+    return { roomId: room.id, inserted: missing.length, total: BIT_MESRA_CALENDAR_2026_2027.length };
+  });
 }

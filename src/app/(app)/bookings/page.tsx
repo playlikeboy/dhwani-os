@@ -27,7 +27,7 @@ export default async function MyBookingsPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader
-        eyebrow="// your sessions"
+        eyebrow="Your sessions"
         title="My bookings"
         description="Every session you’ve booked or been added to — solo and with your bands."
         actions={

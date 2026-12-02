@@ -1,4 +1,4 @@
-import type { WeeklyWindow } from "@/lib/availability";
+import type { DateOverride, WeeklyWindow } from "@/lib/availability";
 import { addDays, fromLocal, startOfWeek, toLocalParts, type LocalDate } from "@/lib/time";
 
 export type CalBooking = {
@@ -98,6 +98,7 @@ export function bandHue(name: string) {
 }
 
 export type Windows = WeeklyWindow[];
+export type OpenOverrides = DateOverride[];
 
 export function hydrate(data: ScheduleData): ScheduleData {
   const d = (v: Date | string) => (v instanceof Date ? v : new Date(v));

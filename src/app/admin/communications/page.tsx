@@ -26,7 +26,7 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
   return (
     <div>
       <PageHeader
-        eyebrow="// mailroom"
+        eyebrow="Mailroom"
         title="Communications"
         description="Official email to Dhwani members — one private copy each, delivered in the background."
       />

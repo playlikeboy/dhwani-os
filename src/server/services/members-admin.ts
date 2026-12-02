@@ -48,6 +48,7 @@ import { assertCan, loadActor, outranks, type Actor, type MemberState } from "..
 import { audit } from "../audit";
 import { conflict, forbidden, invalid, notFound } from "../errors";
 import { notify } from "../notify";
+import { badgesForUsers, type MemberBadge } from "./badges";
 
 /* ───────────────────────────── helpers ───────────────────────────── */
 
@@ -201,6 +202,7 @@ export type AdminMemberRow = {
   bookingsAttended: number;
   activeBands: number;
   activity30d: number;
+  badges: MemberBadge[];
 };
 
 export async function listMembersAdmin(
@@ -287,24 +289,27 @@ export async function listMembersAdmin(
     .where(where);
 
   const ids = rows.map((r) => r.userId);
-  const restrictions = ids.length
-    ? await db
-        .select({
-          id: moderationActions.id,
-          userId: moderationActions.userId,
-          type: moderationActions.type,
-          reason: moderationActions.reason,
-          endsAt: moderationActions.endsAt,
-        })
-        .from(moderationActions)
-        .where(
-          and(
-            inArray(moderationActions.userId, ids),
-            inArray(moderationActions.type, ["suspension", "room_ban"]),
-            activeRestrictionWhere(now),
-          ),
-        )
-    : [];
+  const [restrictions, badgeMap] = await Promise.all([
+    ids.length
+      ? db
+          .select({
+            id: moderationActions.id,
+            userId: moderationActions.userId,
+            type: moderationActions.type,
+            reason: moderationActions.reason,
+            endsAt: moderationActions.endsAt,
+          })
+          .from(moderationActions)
+          .where(
+            and(
+              inArray(moderationActions.userId, ids),
+              inArray(moderationActions.type, ["suspension", "room_ban"]),
+              activeRestrictionWhere(now),
+            ),
+          )
+      : Promise.resolve([]),
+    badgesForUsers(db, ids),
+  ]);
   const pick = (userId: string, type: "suspension" | "room_ban") => {
     const r = restrictions.filter((x) => x.userId === userId && x.type === type);
     if (r.length === 0) return null;
@@ -341,6 +346,7 @@ export async function listMembersAdmin(
       bookingsAttended: r.bookingsAttended,
       activeBands: r.activeBands,
       activity30d: r.activity30d,
+      badges: badgeMap[r.userId] ?? [],
     };
   });
 
@@ -376,7 +382,7 @@ export async function getMemberAdmin(db: DB, actor: Actor, userId: string) {
   const admin = alias(users, "admin_user");
   const reverser = alias(users, "reverser_user");
 
-  const [bandRows, moderation, overrides, recentBookings, auditRows, stats] = await Promise.all([
+  const [bandRows, badgeMap, moderation, overrides, recentBookings, auditRows, stats] = await Promise.all([
     db
       .select({
         bandId: bands.id,
@@ -392,6 +398,7 @@ export async function getMemberAdmin(db: DB, actor: Actor, userId: string) {
       .innerJoin(bands, eq(bands.id, bandMembers.bandId))
       .where(eq(bandMembers.userId, userId))
       .orderBy(desc(bandMembers.joinedAt)),
+    badgesForUsers(db, [userId]),
     db
       .select({
         id: moderationActions.id,
@@ -484,6 +491,7 @@ export async function getMemberAdmin(db: DB, actor: Actor, userId: string) {
     effectivePermissions: [...target.permissions],
     /** What the viewing admin is allowed to do to this person (UI hints; services re-check). */
     viewerCanActOn: actor.userId !== userId && outranks(actor, target.role),
+    badges: badgeMap[userId] ?? [],
     bands: bandRows,
     moderation,
     permissionOverrides: overrides,

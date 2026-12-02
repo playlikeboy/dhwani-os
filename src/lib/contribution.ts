@@ -76,6 +76,11 @@ export function computeStreaks(activeDates: Iterable<LocalDate>, today: LocalDat
 
 export type ActivityRange = "3m" | "6m" | "1y" | "all";
 export const ACTIVITY_RANGES: ActivityRange[] = ["3m", "6m", "1y", "all"];
+
+export function parseRange(v: string | string[] | undefined): ActivityRange {
+  const s = Array.isArray(v) ? v[0] : v;
+  return (ACTIVITY_RANGES as string[]).includes(s ?? "") ? (s as ActivityRange) : "1y";
+}
 export const RANGE_LABELS: Record<ActivityRange, string> = {
   "3m": "3 months",
   "6m": "6 months",

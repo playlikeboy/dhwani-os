@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { ClubBadgePill } from "@/components/badges/club-badge";
 import { Avatar, BatchBadge, Badge } from "@/components/ui/primitives";
 import { RoleIcon } from "@/components/music/art";
 import { MiniGraph } from "@/components/activity/contribution-graph";
 import { buildGraph } from "@/lib/contribution";
 import { ROLE_LABELS, type MusicalRole } from "@/lib/constants";
 import { batchBadge, cn } from "@/lib/utils";
+import type { MemberBadge } from "@/server/services/badges";
 import { StreakFlame } from "./streak";
 
 export type MemberCardData = {
@@ -17,6 +19,7 @@ export type MemberCardData = {
   primaryRole: MusicalRole;
   genres: string[];
   lookingForBand: boolean;
+  badges?: MemberBadge[];
   bands: Array<{ id: string; name: string; slug: string; accentColor: string }>;
   activity: Record<string, number>;
   activityCount: number;
@@ -68,8 +71,11 @@ export function MemberCard({
             {ROLE_LABELS[m.primaryRole]}
             {m.department ? ` · ${m.department}` : ""}
           </p>
-          <div className="mt-1.5 flex items-center gap-2">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <StreakFlame days={m.currentStreak} />
+            {m.badges?.slice(0, 2).map((b) => (
+              <ClubBadgePill key={b.id} name={b.name} icon={b.icon} tone={b.tone} size="xs" />
+            ))}
             {m.lookingForBand ? (
               <Badge tone="lime" className="!px-2 !py-0 text-[10px]">
                 Open to bands

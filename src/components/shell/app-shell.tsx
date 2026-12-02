@@ -4,12 +4,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
 import { motion } from "motion/react";
-import { Bell, LogOut, Moon, Plus, Settings, Shield, Sun, User, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, ChevronsUpDown, LogOut, Moon, Plus, Settings, Shield, Sun, User, Volume2, VolumeX } from "lucide-react";
 import { useTheme } from "next-themes";
-import { ADMIN_NAV, MEMBER_NAV, MOBILE_NAV, isActive, type NavItem } from "./nav";
+import {
+  ADMIN_NAV_GROUPS,
+  MEMBER_NAV_GROUPS,
+  MOBILE_NAV,
+  NOTIFICATIONS_ITEM,
+  isActive,
+  type NavGroup,
+  type NavItem,
+} from "./nav";
 import { Avatar, BatchBadge } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { DhwaniLogo, Equalizer } from "@/components/music/art";
+import { DhwaniLogo } from "@/components/music/art";
 import { InstallBanner, InstallButton } from "@/components/pwa/install";
 import { signOut } from "@/lib/auth-client";
 import { setSoundEnabled, soundEnabled } from "@/lib/sound";
@@ -41,7 +49,25 @@ function useSound() {
   return [on, (v: boolean) => setSoundEnabled(v)] as const;
 }
 
-function SideLink({ item, pathname, layoutId }: { item: NavItem; pathname: string; layoutId: string }) {
+function canSee(item: NavItem, permissions: Permission[]): boolean {
+  if (item.anyOf) return item.anyOf.some((p) => permissions.includes(p));
+  return !item.permission || permissions.includes(item.permission);
+}
+
+function routeContext(pathname: string, groups: NavGroup[], mode: "member" | "admin"): { group: string; label: string } {
+  for (const g of groups) {
+    for (const item of g.items) {
+      if (isActive(pathname, item)) return { group: g.label, label: item.label };
+    }
+  }
+  if (pathname.startsWith("/profile")) return { group: "Account", label: pathname === "/profile/edit" ? "Edit profile" : "My profile" };
+  if (pathname.startsWith("/settings")) return { group: "Account", label: "Settings" };
+  if (pathname.startsWith("/notifications")) return { group: "Account", label: NOTIFICATIONS_ITEM.label };
+  if (pathname.startsWith("/check-in")) return { group: "Workspace", label: "Check in" };
+  return { group: mode === "admin" ? "Admin" : "Dhwani", label: mode === "admin" ? "Console" : "Workspace" };
+}
+
+function SideLink({ item, pathname }: { item: NavItem; pathname: string }) {
   const active = isActive(pathname, item);
   const Icon = item.icon;
   return (
@@ -49,21 +75,33 @@ function SideLink({ item, pathname, layoutId }: { item: NavItem; pathname: strin
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition-colors",
-        active ? "text-ink" : "text-ink-3 hover:bg-surface-2 hover:text-ink",
+        "relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-colors",
+        active
+          ? "bg-surface-2 font-medium text-ink"
+          : "font-normal text-ink-2 hover:bg-surface-2/60 hover:text-ink",
       )}
     >
-      {active ? (
-        <motion.span
-          layoutId={layoutId}
-          className="absolute inset-0 rounded-xl bg-surface-2"
-          transition={{ type: "spring", stiffness: 500, damping: 38 }}
-        />
-      ) : null}
-      <Icon className={cn("relative size-[18px] transition-transform group-hover:scale-110", active && "text-lime-text")} />
-      <span className="relative">{item.label}</span>
-      {active ? <Equalizer bars={3} className="relative ml-auto h-3 text-lime-text" /> : null}
+      {active ? <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-lime-text" aria-hidden /> : null}
+      <Icon className={cn("size-[16px] shrink-0", active ? "text-lime-text" : "text-ink-3")} strokeWidth={active ? 2.1 : 1.75} />
+      <span className="truncate">{item.label}</span>
     </Link>
+  );
+}
+
+function ThemeQuickToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  const isDark = mounted ? resolvedTheme === "dark" : true;
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex size-9 items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
+    >
+      {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
   );
 }
 
@@ -72,34 +110,38 @@ function UserMenu({ user, compact }: { user: ShellUser; compact?: boolean }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [sound, setSound] = useSound();
   const item =
-    "flex h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none data-[highlighted]:bg-surface-2";
+    "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none data-[highlighted]:bg-surface-2";
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button
           className={cn(
-            "flex items-center gap-2.5 rounded-full text-left transition-colors hover:bg-surface-2",
-            compact ? "p-0.5" : "w-full rounded-2xl p-2",
+            "flex items-center gap-2.5 text-left transition-colors hover:bg-surface-2",
+            compact ? "rounded-full p-0.5" : "w-full rounded-xl border border-line/70 bg-bg/50 px-2.5 py-2 hover:border-line-strong",
           )}
           aria-label="Account menu"
         >
-          <Avatar name={user.name} src={user.image} size={compact ? "sm" : "md"} />
+          <Avatar name={user.name} src={user.image} size={compact ? "sm" : "sm"} />
           {!compact ? (
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
-                <span className="truncate">{user.name}</span>
-                <BatchBadge value={user.batch} />
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-ink">
+                  <span className="truncate">{user.name}</span>
+                  <BatchBadge value={user.batch} />
+                </span>
+                <span className="block truncate text-[11.5px] text-ink-3">{user.roleLabel}</span>
               </span>
-              <span className="block truncate text-xs text-ink-3">{user.roleLabel}</span>
-            </span>
+              <ChevronsUpDown className="size-3.5 shrink-0 text-ink-3" aria-hidden />
+            </>
           ) : null}
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
-          align="end"
+          align={compact ? "end" : "start"}
+          side={compact ? "bottom" : "top"}
           sideOffset={8}
-          className="z-50 w-60 animate-rise rounded-2xl border border-line bg-surface p-1.5 shadow-2xl"
+          className="z-50 w-60 animate-rise rounded-2xl border border-line bg-surface p-1.5 shadow-xl"
         >
           <DropdownMenu.Item className={item} onSelect={() => router.push("/profile")}>
             <User className="size-4" /> My profile
@@ -152,58 +194,93 @@ function UserMenu({ user, compact }: { user: ShellUser; compact?: boolean }) {
 
 export function AppShell({ user, mode, children }: { user: ShellUser; mode: "member" | "admin"; children: React.ReactNode }) {
   const pathname = usePathname();
-  const nav = mode === "admin" ? ADMIN_NAV.filter((i) => (i.anyOf ? i.anyOf.some((p) => user.permissions.includes(p)) : !i.permission || user.permissions.includes(i.permission))) : MEMBER_NAV;
+  const groups: NavGroup[] =
+    mode === "admin"
+      ? ADMIN_NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, user.permissions)) })).filter((g) => g.items.length > 0)
+      : MEMBER_NAV_GROUPS;
+  const flatNav = groups.flatMap((g) => g.items);
+  const ctx = routeContext(pathname, groups, mode);
+
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[16.5rem_1fr]">
+    <div className="min-h-dvh md:grid md:grid-cols-[15.25rem_1fr] lg:grid-cols-[15.75rem_1fr]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-bg/80 px-3 py-4 backdrop-blur md:flex">
-        <Link href={mode === "admin" ? "/admin" : "/dashboard"} className="mb-6 flex items-center gap-2.5 px-2">
-          <DhwaniLogo size={34} />
-          <span className="leading-none">
-            <span className="block font-display text-lg font-bold tracking-tight">Dhwani</span>
-            <span className="label-mono !text-[9px]">{mode === "admin" ? "admin console" : "music os"}</span>
-          </span>
-        </Link>
-        {mode === "member" ? (
-          <Button asChild className="mb-5" data-sound="strum">
-            <Link href="/bookings/new">
-              <Plus /> Book the room
-            </Link>
-          </Button>
-        ) : (
-          <Button asChild variant="outline" className="mb-5">
-            <Link href="/dashboard">← Back to app</Link>
-          </Button>
-        )}
-        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto scrollbar-none" aria-label="Main">
-          {nav.map((item) => (
-            <SideLink key={item.href} item={item} pathname={pathname} layoutId={`side-${mode}`} />
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface md:flex">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-line/70 px-4">
+          <Link href={mode === "admin" ? "/admin" : "/dashboard"} className="flex items-center gap-2.5">
+            <DhwaniLogo size={32} />
+            <span className="leading-none">
+              <span className="flex items-center gap-1.5 font-display text-[17px] font-bold tracking-tight">
+                Dhwani
+                {mode === "admin" ? (
+                  <span className="rounded-md bg-coral/15 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-coral">
+                    Admin
+                  </span>
+                ) : null}
+              </span>
+              <span className="mt-0.5 block text-[11px] text-ink-3">BIT Mesra</span>
+            </span>
+          </Link>
+        </div>
+
+        <div className="px-3 pb-2 pt-3">
+          {mode === "member" ? (
+            <Button asChild size="md" className="w-full justify-center rounded-xl" data-sound="strum">
+              <Link href="/bookings/new">
+                <Plus /> Book the room
+              </Link>
+            </Button>
+          ) : (
+            <Button asChild variant="outline" size="md" className="w-full justify-start rounded-xl">
+              <Link href="/dashboard">
+                <ArrowLeft /> Back to app
+              </Link>
+            </Button>
+          )}
+        </div>
+
+        <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 py-2 scrollbar-none" aria-label="Main">
+          {groups.map((group) => (
+            <div key={group.label}>
+              <p className="mb-1 px-2.5 text-[11px] font-medium text-ink-3">{group.label}</p>
+              <div className="flex flex-col gap-0.5">
+                {group.items.map((item) => (
+                  <SideLink key={item.href} item={item} pathname={pathname} />
+                ))}
+              </div>
+            </div>
           ))}
+
           {mode === "member" && user.isAdmin ? (
-            <>
-              <p className="label-mono mb-1 mt-5 px-3">Admin</p>
-              <SideLink
-                item={{ href: "/admin", label: "Admin console", icon: Shield }}
-                pathname={pathname}
-                layoutId="side-member"
-              />
-            </>
+            <div className="border-t border-line/70 pt-3">
+              <p className="mb-1 px-2.5 text-[11px] font-medium text-ink-3">Administration</p>
+              <SideLink item={{ href: "/admin", label: "Admin console", icon: Shield }} pathname={pathname} />
+            </div>
           ) : null}
         </nav>
-        <div className="mt-3 space-y-2 border-t border-line pt-3">
+
+        <div className="space-y-2 border-t border-line/80 p-3">
           <InstallButton className="w-full" />
-          <div className="flex items-center gap-1">
-            <div className="min-w-0 flex-1">
-              <UserMenu user={user} />
-            </div>
-            <NotificationBell />
-          </div>
+          <UserMenu user={user} />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
+        {/* Desktop top bar */}
+        <header className="sticky top-0 z-30 hidden h-16 items-center justify-between gap-4 border-b border-line/70 bg-bg/85 px-6 backdrop-blur-md md:flex lg:px-10">
+          <div className="flex min-w-0 items-center gap-2 text-sm">
+            <span className="text-ink-3">{ctx.group}</span>
+            <span className="text-line-strong">/</span>
+            <span className="truncate font-medium text-ink">{ctx.label}</span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            {user.keys ? <KeyStrip chip={user.keys} className="max-w-xs lg:max-w-sm" /> : null}
+            <ThemeQuickToggle />
+            <NotificationBell />
+          </div>
+        </header>
+
         {/* Mobile top bar */}
-        <header className="pt-safe sticky top-0 z-30 border-b border-line/60 bg-bg/80 backdrop-blur-xl md:hidden">
+        <header className="pt-safe sticky top-0 z-30 border-b border-line/60 bg-bg/85 backdrop-blur-xl md:hidden">
           <div className="flex h-14 items-center gap-2 px-4">
             <Link href={mode === "admin" ? "/admin" : "/dashboard"} className="flex items-center gap-2">
               <DhwaniLogo size={30} />
@@ -230,7 +307,7 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
           {user.keys ? <KeyStrip chip={user.keys} className="mx-3 mb-2" /> : null}
           {mode === "admin" ? (
             <nav className="flex gap-1 overflow-x-auto px-3 pb-2 scrollbar-none" aria-label="Admin">
-              {nav.map((item) => {
+              {flatNav.map((item) => {
                 const active = isActive(pathname, item);
                 return (
                   <Link
@@ -249,17 +326,10 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
           ) : null}
         </header>
 
-        {user.keys ? (
-          <div className="sticky top-0 z-30 hidden border-b border-line/60 bg-bg/80 px-10 py-2.5 backdrop-blur-xl md:block">
-            <div className="mx-auto flex max-w-6xl items-center justify-end">
-              <KeyStrip chip={user.keys} />
-            </div>
-          </div>
-        ) : null}
         <main
           id="main"
           className={cn(
-            "mx-auto w-full max-w-6xl flex-1 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:px-10 md:pb-16 md:pt-10",
+            "mx-auto w-full max-w-6xl flex-1 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:px-8 md:pb-16 md:pt-8 lg:px-10",
             mode === "admin" && "pb-16",
           )}
         >

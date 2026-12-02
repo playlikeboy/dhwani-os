@@ -50,6 +50,20 @@
       "when": 1796190731111,
       "tag": "0006_announcements_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796199515679,
+      "tag": "0007_club_badges",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796200164626,
+      "tag": "0008_room_open_overrides",
+      "breakpoints": true
     }
   ]
 }

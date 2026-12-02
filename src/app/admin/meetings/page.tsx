@@ -14,7 +14,7 @@ export default async function AdminMeetingsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="// the green room"
+        eyebrow="The green room"
         title="Meetings"
         description="Call club meetings, invite the right people, and track who’s coming. Reminders go out automatically."
       />

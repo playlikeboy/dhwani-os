@@ -46,7 +46,7 @@ export function CheckInFlow({ initialCode }: { initialCode?: string }) {
       {done ? (
         <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="py-6 text-center">
           <SuccessBurst />
-          <p className="label-mono mt-8">{done.alreadyCheckedIn ? "// already on the list" : "// signal received"}</p>
+          <p className="label-mono mt-8">{done.alreadyCheckedIn ? "Already on the list" : "Signal received"}</p>
           <h2 className="mt-2 text-3xl font-semibold">{done.alreadyCheckedIn ? "You’re already checked in" : "You’re in. Make some noise!"}</h2>
           <p className="mt-2 text-ink-2">
             {done.title} · {formatTime(done.startsAt)} – {formatTime(done.endsAt)}

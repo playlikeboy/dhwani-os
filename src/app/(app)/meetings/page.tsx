@@ -20,7 +20,7 @@ export default async function MeetingsPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="// club meetings"
+        eyebrow="Club meetings"
         title="Meetings"
         description={
           needsReply > 0
@@ -30,7 +30,7 @@ export default async function MeetingsPage() {
         actions={can(actor, "meetings.manage") ? <TextLink href="/admin/meetings">Manage meetings</TextLink> : null}
       />
       <section>
-        <h2 className="label-mono mb-3">// upcoming</h2>
+        <h2 className="label-mono mb-3">Upcoming</h2>
         {upcoming.length === 0 ? (
           <EmptyState
             art={<FloatingNotes className="w-32" />}
@@ -51,7 +51,7 @@ export default async function MeetingsPage() {
       {past.length > 0 ? (
         <section>
           <h2 className="label-mono mb-3 flex items-center gap-2">
-            <CalendarClock className="size-3.5" /> // past
+            <CalendarClock className="size-3.5" /> Past
           </h2>
           <ul className="space-y-2 opacity-80">
             {past.map((m) => (

@@ -31,7 +31,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="// gigs · jams · workshops"
+        eyebrow="Gigs · jams · workshops"
         title="Events"
         description="Everything happening on and off the Dhwani stage. RSVP in one tap."
         actions={
@@ -58,7 +58,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
 
       {mine.length > 0 ? (
         <section>
-          <p className="label-mono mb-3">// my events</p>
+          <p className="label-mono mb-3">My events</p>
           <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:px-0">
             {mine.map((e) => (
               <li key={e.id} className="shrink-0">

@@ -28,7 +28,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader
-        eyebrow="// side a · the jam room"
+        eyebrow="Music room"
         title="Room calendar"
         description="Live availability for the music room. Pick free time and it’s yours."
         className="!mb-5"

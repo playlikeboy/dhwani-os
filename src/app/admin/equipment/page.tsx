@@ -134,7 +134,7 @@ export default async function AdminEquipmentPage({ searchParams }: { searchParam
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="// backline inventory"
+        eyebrow="Backline inventory"
         title="Equipment"
         description="Inventory, loans, issue reports and repairs. Only verification turns an item green."
       />

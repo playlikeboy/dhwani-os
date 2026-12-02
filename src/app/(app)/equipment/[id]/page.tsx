@@ -62,7 +62,7 @@ export default async function EquipmentDetailPage({ params }: { params: Promise<
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="label-mono mb-1">// {EQUIPMENT_CATEGORY_LABELS[item.category as keyof typeof EQUIPMENT_CATEGORY_LABELS] ?? item.category}</p>
+            <p className="label-mono mb-1">{EQUIPMENT_CATEGORY_LABELS[item.category as keyof typeof EQUIPMENT_CATEGORY_LABELS] ?? item.category}</p>
             <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">{item.name}</h1>
             <p className="mt-1 text-sm text-ink-3">
               {item.brand ? `${item.brand} · ` : ""}
@@ -134,7 +134,7 @@ export default async function EquipmentDetailPage({ params }: { params: Promise<
 
       {history.length ? (
         <Card className="p-5">
-          <p className="label-mono mb-3">// status history</p>
+          <p className="label-mono mb-3">Status history</p>
           <ol className="space-y-3">
             {history.map((h) => (
               <li key={h.id} className="flex gap-3 text-sm">
@@ -156,7 +156,7 @@ export default async function EquipmentDetailPage({ params }: { params: Promise<
       ) : null}
       {item.notes ? (
         <Card className="p-5">
-          <p className="label-mono mb-1">// notes</p>
+          <p className="label-mono mb-1">Notes</p>
           <p className="whitespace-pre-line text-sm text-ink-2">{item.notes}</p>
         </Card>
       ) : null}

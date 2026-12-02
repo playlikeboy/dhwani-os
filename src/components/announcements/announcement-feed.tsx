@@ -13,7 +13,7 @@ export function AnnouncementFeed({ items, className, limit = 5 }: { items: Annou
   const shown = items.slice(0, limit);
   return (
     <Card className={className} id="announcements">
-      <CardHeader eyebrow="// from the mic" title="Announcements" />
+      <CardHeader eyebrow="From the mic" title="Announcements" />
       {shown.length === 0 ? (
         <EmptyState
           art={<MicIcon className="size-12" />}

@@ -89,7 +89,7 @@ export default async function AdminMembersPage({
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="// membership"
+        eyebrow="Membership"
         title="Members"
         description="Approve new faces, manage access, and keep the roster healthy."
         actions={

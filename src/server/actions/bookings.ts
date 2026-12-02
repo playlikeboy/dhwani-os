@@ -3,7 +3,8 @@ import { and, asc, eq, ilike, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { clubMemberships, userProfiles, users } from "@/db/schema";
-import type { LocalDate } from "@/lib/time";
+import { todayLocal, type LocalDate } from "@/lib/time";
+import type { OpenOverrideKind } from "@/lib/validation/booking";
 import { run } from "../action";
 import { assertActiveMember } from "../actor";
 import { invalid } from "../errors";
@@ -25,8 +26,11 @@ import { getCalendarEvents } from "../services/events";
 import { meetingsAsCalendarEvents } from "../services/meetings";
 import {
   cancelRoomBlock,
+  createOpenOverride,
   createRoomBlock,
+  deleteOpenOverride,
   rotateCheckInCode,
+  seedBitMesraCalendar,
   setWeeklyAvailability,
   updateRoom,
 } from "../services/rooms";
@@ -176,6 +180,52 @@ export async function updateRoomAction(roomId: string, patch: unknown) {
     },
     { revalidate: ["/admin/rooms", "/calendar"], message: "Room updated" },
   );
+}
+
+export async function createOpenOverrideAction(input: unknown) {
+  return run(
+    async (actor) => {
+      const o = await createOpenOverride(db, actor, input);
+      return { id: o.id, title: o.title, startDate: o.startDate, endDate: o.endDate };
+    },
+    { revalidate: ["/admin/rooms", "/calendar", "/bookings/new", "/dashboard"], message: "Special open hours saved" },
+  );
+}
+
+export async function openWholeDayTodayAction(roomId: string, title?: string, kind: OpenOverrideKind = "holiday") {
+  return run(
+    async (actor) => {
+      const today = todayLocal();
+      const o = await createOpenOverride(db, actor, {
+        roomId,
+        startDate: today,
+        endDate: today,
+        kind,
+        title: title?.trim() || "Open all day (Holiday / Event)",
+        startMinute: 0,
+        endMinute: 1440,
+      });
+      return { id: o.id, startDate: o.startDate };
+    },
+    { revalidate: ["/admin/rooms", "/calendar", "/bookings/new", "/dashboard"], message: "Room opened for whole day today" },
+  );
+}
+
+export async function deleteOpenOverrideAction(overrideId: string) {
+  return run(
+    async (actor) => {
+      await deleteOpenOverride(db, actor, overrideId);
+      return { ok: true as const };
+    },
+    { revalidate: ["/admin/rooms", "/calendar", "/bookings/new", "/dashboard"], message: "Open-day override removed" },
+  );
+}
+
+export async function seedBitMesraCalendarAction(roomId?: string) {
+  return run((actor) => seedBitMesraCalendar(db, actor, roomId), {
+    revalidate: ["/admin/rooms", "/calendar", "/bookings/new", "/dashboard"],
+    message: "BIT Mesra 2026–2027 academic calendar seeded",
+  });
 }
 
 /* ───────────────────────────── reads for client navigation ───────────────────────────── */

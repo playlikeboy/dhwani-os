@@ -25,11 +25,12 @@ import {
   rateLimits,
   roomAvailability,
   roomBlocks,
+  roomOpenOverrides,
   rooms,
   userProfiles,
   users,
 } from "@/db/schema";
-import { fitsAvailability, nextAvailableStarts, type Interval, type WeeklyWindow } from "@/lib/availability";
+import { fitsAvailability, nextAvailableStarts, type DateOverride, type Interval, type WeeklyWindow } from "@/lib/availability";
 import type { Settings } from "@/lib/settings-schema";
 import {
   addDays,
@@ -110,6 +111,38 @@ async function roomWindows(tx: Executor, roomId: string): Promise<WeeklyWindow[]
     })
     .from(roomAvailability)
     .where(eq(roomAvailability.roomId, roomId));
+}
+
+async function roomOverrides(
+  tx: Executor,
+  roomId: string,
+  range?: { fromDate: LocalDate; toDate: LocalDate },
+): Promise<DateOverride[]> {
+  try {
+    return await tx
+      .select({
+        id: roomOpenOverrides.id,
+        startDate: roomOpenOverrides.startDate,
+        endDate: roomOpenOverrides.endDate,
+        startMinute: roomOpenOverrides.startMinute,
+        endMinute: roomOpenOverrides.endMinute,
+        title: roomOpenOverrides.title,
+        kind: roomOpenOverrides.kind,
+      })
+      .from(roomOpenOverrides)
+      .where(
+        and(
+          eq(roomOpenOverrides.roomId, roomId),
+          eq(roomOpenOverrides.isActive, true),
+          range ? lte(roomOpenOverrides.startDate, range.toDate) : undefined,
+          range ? gte(roomOpenOverrides.endDate, range.fromDate) : undefined,
+        ),
+      )
+      .orderBy(asc(roomOpenOverrides.startDate), asc(roomOpenOverrides.startMinute));
+  } catch (err) {
+    if (pgCode(err) === "42P01") return [];
+    throw err;
+  }
 }
 
 /** Of `ids`, those who are approved members and not currently suspended. */
@@ -208,7 +241,11 @@ async function assertSlotFree(
   }
 
   const windows = await roomWindows(tx, room.id);
-  if (!fitsAvailability(start, end, windows)) {
+  const overrides = await roomOverrides(tx, room.id, {
+    fromDate: addDays(localDateOf(start), -1),
+    toDate: addDays(localDateOf(end), 1),
+  });
+  if (!fitsAvailability(start, end, windows, overrides)) {
     throw invalid("The music room is not open for the whole of that time.", { startsAt: "Outside room hours" });
   }
 
@@ -1336,12 +1373,17 @@ export async function getNextAvailable(
   const horizonEnd = fromLocal(addDays(todayLocal(now), s.maxAdvanceDays + 1), 0);
   const busy = await busyIntervals(db, room.id, from, new Date(horizonEnd.getTime() + duration * MIN), s.bufferMinutes);
   const windows = await roomWindows(db, room.id);
+  const overrides = await roomOverrides(db, room.id, {
+    fromDate: todayLocal(now),
+    toDate: addDays(todayLocal(now), s.maxAdvanceDays + 2),
+  });
   return nextAvailableStarts({
     from,
     horizonDays: s.maxAdvanceDays,
     durationMinutes: duration,
     increment: s.slotIncrementMinutes,
     windows,
+    overrides,
     busy,
     limit,
   }).map((i) => ({ ...i, roomId: room.id }));
@@ -1375,6 +1417,43 @@ export async function getBookingContext(db: Executor, actor: Actor, date?: Local
         .where(inArray(roomAvailability.roomId, roomRows.map((r) => r.id)))
         .orderBy(asc(roomAvailability.weekday), asc(roomAvailability.startMinute))
     : [];
+  const overrideFrom = addDays(todayLocal(now), -31);
+  let overrideRows: Array<{
+    id: string;
+    roomId: string;
+    startDate: LocalDate;
+    endDate: LocalDate;
+    startMinute: number;
+    endMinute: number;
+    title: string;
+    kind: string;
+  }> = [];
+  if (roomRows.length) {
+    try {
+      overrideRows = await db
+        .select({
+          id: roomOpenOverrides.id,
+          roomId: roomOpenOverrides.roomId,
+          startDate: roomOpenOverrides.startDate,
+          endDate: roomOpenOverrides.endDate,
+          startMinute: roomOpenOverrides.startMinute,
+          endMinute: roomOpenOverrides.endMinute,
+          title: roomOpenOverrides.title,
+          kind: roomOpenOverrides.kind,
+        })
+        .from(roomOpenOverrides)
+        .where(
+          and(
+            inArray(roomOpenOverrides.roomId, roomRows.map((r) => r.id)),
+            eq(roomOpenOverrides.isActive, true),
+            gte(roomOpenOverrides.endDate, overrideFrom),
+          ),
+        )
+        .orderBy(asc(roomOpenOverrides.startDate), asc(roomOpenOverrides.startMinute));
+    } catch (err) {
+      if (pgCode(err) !== "42P01") throw err;
+    }
+  }
   const myBands = await db
     .select({ id: bands.id, name: bands.name, slug: bands.slug, role: bandMembers.role, accentColor: bands.accentColor })
     .from(bandMembers)
@@ -1398,6 +1477,7 @@ export async function getBookingContext(db: Executor, actor: Actor, date?: Local
     settings: s,
     rooms: roomRows,
     windows: windowRows,
+    overrides: overrideRows,
     bands: myBands,
     quota: {
       date: day,
@@ -1458,7 +1538,11 @@ export async function getRoomStatusNow(db: Executor, now: Date = new Date()): Pr
     const blockedNow = block && block.startsAt <= now ? block : null;
 
     const windows = await roomWindows(db, room.id);
-    const openNow = fitsAvailability(now, new Date(now.getTime() + MIN), windows);
+    const overrides = await roomOverrides(db, room.id, {
+      fromDate: addDays(todayLocal(now), -1),
+      toDate: addDays(todayLocal(now), 3),
+    });
+    const openNow = fitsAvailability(now, new Date(now.getTime() + MIN), windows, overrides);
     let state: RoomStatus["state"] = "free";
     if (current) state = "in_session";
     else if (blockedNow) state = "blocked";
@@ -1471,7 +1555,7 @@ export async function getRoomStatusNow(db: Executor, now: Date = new Date()): Pr
       const step = 15 * MIN;
       let cursor = new Date(Math.floor(now.getTime() / step) * step);
       const limit = now.getTime() + 2 * 86_400_000;
-      while (cursor.getTime() < limit && fitsAvailability(cursor, new Date(cursor.getTime() + step), windows)) {
+      while (cursor.getTime() < limit && fitsAvailability(cursor, new Date(cursor.getTime() + step), windows, overrides)) {
         cursor = new Date(cursor.getTime() + step);
       }
       const closing = cursor;

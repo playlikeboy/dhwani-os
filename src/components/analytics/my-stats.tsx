@@ -36,7 +36,7 @@ export function YourStats({ me, name, image, batch }: { me: MyStats; name: strin
           <div className="flex items-center gap-3">
             <Avatar name={name} src={image} size="lg" />
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3efe2]/50">// your stats</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3efe2]/50">Your stats</p>
               <p className="flex items-center gap-2 font-display text-2xl font-semibold">
                 {name} <BatchBadge value={batch} />
               </p>

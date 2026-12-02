@@ -10,7 +10,7 @@ export function MyBandsStrip({ bands }: { bands: MyBand[] }) {
     <section aria-labelledby="my-bands">
       <div className="mb-3 flex items-end justify-between">
         <div>
-          <p className="label-mono">// your lineup</p>
+          <p className="label-mono">Your lineup</p>
           <h2 id="my-bands" className="text-xl font-semibold">
             Your bands
           </h2>

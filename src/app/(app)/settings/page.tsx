@@ -42,7 +42,7 @@ export default async function SettingsPage() {
   ]);
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <PageHeader eyebrow="// mixing desk" title="Settings" description="Tune Dhwani to how you like to play." />
+      <PageHeader eyebrow="Mixing desk" title="Settings" description="Tune Dhwani to how you like to play." />
 
       <Link href="/profile" className="card flex items-center gap-3 p-4 transition-colors hover:bg-surface-2">
         <span className="flex size-10 items-center justify-center rounded-xl bg-surface-2">
@@ -55,25 +55,25 @@ export default async function SettingsPage() {
         <ChevronRight className="size-4 text-ink-3" />
       </Link>
 
-      <Section id="notifications" eyebrow="// signal routing" title="Notifications">
+      <Section id="notifications" eyebrow="Signal routing" title="Notifications">
         <PushPanel vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null} subscribed={subscribed && prefs.push} />
         <div className="my-4 h-px bg-line" />
         <NotificationPrefsPanel initial={prefs} />
       </Section>
 
-      <Section eyebrow="// monitor mix" title="Sound & feel">
+      <Section eyebrow="Monitor mix" title="Sound & feel">
         <SoundPanel />
         <div className="my-4 h-px bg-line" />
         <ThemePanel />
       </Section>
 
-      <Section eyebrow="// green room" title="Privacy">
+      <Section eyebrow="Green room" title="Privacy">
         <PrivacyPanel
           initial={{ visibility: profile?.visibility ?? "members", showUpcomingSessions: profile?.showUpcomingSessions ?? true }}
         />
       </Section>
 
-      <Section eyebrow="// take it with you" title="App">
+      <Section eyebrow="Take it with you" title="App">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <DhwaniLogo size={44} />

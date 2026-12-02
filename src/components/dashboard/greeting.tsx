@@ -1,29 +1,28 @@
 "use client";
 import * as React from "react";
 
-const LINES = [
-  "Ready to make some noise?",
-  "The room is waiting for your riff.",
-  "Every legend started with a practice session.",
-  "Tune up. Show up. Level up.",
-  "Where words leave off, music begins.",
-];
-
 export function Greeting({ name }: { name: string }) {
-  const [hello, setHello] = React.useState("Hello");
-  const [line, setLine] = React.useState(LINES[0]!);
+  const [hello, setHello] = React.useState("Welcome back");
+  const [today, setToday] = React.useState("");
   React.useEffect(() => {
-    const h = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date()));
+    const now = new Date();
+    const h = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(now));
     setHello(h < 5 ? "Late-night session" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
-    setLine(LINES[Math.floor(Math.random() * LINES.length)]!);
+    setToday(
+      new Intl.DateTimeFormat("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone: "Asia/Kolkata",
+      }).format(now),
+    );
   }, []);
   return (
-    <div className="animate-rise">
-      <p className="label-mono mb-2">// {hello.toLowerCase()}</p>
-      <h1 className="text-[2.1rem] font-semibold leading-[1.02] sm:text-5xl">
-        {hello}, <span className="text-lime-text">{name}</span>
+    <div>
+      {today ? <p className="mb-1.5 text-xs font-medium text-ink-3">{today}</p> : null}
+      <h1 className="text-[2rem] font-semibold leading-[1.04] sm:text-4xl md:text-[2.75rem]">
+        {hello}, {name}
       </h1>
-      <p className="mt-2 text-ink-2">{line}</p>
     </div>
   );
 }

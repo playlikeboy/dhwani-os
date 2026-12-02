@@ -26,10 +26,10 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="// community health" title="Moderation" description="Active restrictions and the full moderation history." />
+      <PageHeader eyebrow="Community health" title="Moderation" description="Active restrictions and the full moderation history." />
 
       <Card>
-        <CardHeader eyebrow={`// ${active.length} active`} title="In effect right now" />
+        <CardHeader eyebrow={`${active.length} active`} title="In effect right now" />
         <div className="p-4">
           {active.length === 0 ? (
             <EmptyState art={<ShieldCheck className="size-10" />} title="All clear" description="No active suspensions or room bans." />

@@ -249,6 +249,7 @@ export function CalendarApp({
                 dates={dates}
                 data={data}
                 windows={ctx.windows}
+                overrides={ctx.overrides}
                 rules={ctx.rules}
                 now={now}
                 latestDate={ctx.latestDate}
@@ -262,6 +263,7 @@ export function CalendarApp({
                 anchor={date}
                 data={data}
                 windows={ctx.windows}
+                overrides={ctx.overrides}
                 today={today}
                 onPick={(d) => {
                   play("nav");

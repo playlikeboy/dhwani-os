@@ -10,7 +10,7 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
   const { code } = await searchParams;
   return (
     <div className="mx-auto max-w-lg">
-      <PageHeader eyebrow="// attendance" title="Check in" description="Only checked-in sessions count toward streaks and the leaderboard." />
+      <PageHeader eyebrow="Attendance" title="Check in" description="Only checked-in sessions count toward streaks and the leaderboard." />
       <CheckInFlow initialCode={code?.slice(0, 64)} />
     </div>
   );

@@ -58,7 +58,7 @@ export default async function EmailLogPage({
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="// outbox"
+        eyebrow="Outbox"
         title="Email delivery"
         description="Every email Dhwani OS sends goes through this queue. Failed emails can be retried — people who already received one never get it twice."
         actions={<RetryAllButton count={failedTotal} disabled={!stats.configured} />}

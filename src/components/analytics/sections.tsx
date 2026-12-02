@@ -62,12 +62,12 @@ export function LeaderboardSections({ data }: { data: AnalyticsData }) {
       <Highlights items={items} byRole={h.byRole} batches={data.batches} />
       <div className="grid gap-4 2xl:grid-cols-[1fr_1.35fr]">
         <Card className="min-w-0 p-5">
-          <CardHeader eyebrow="// top musicians" title="Member leaderboard" className="mb-6 px-0 pt-0" />
+          <CardHeader eyebrow="Top musicians" title="Member leaderboard" className="mb-6 px-0 pt-0" />
           <MemberPodium rows={data.members} weights={SCORE_WEIGHTS} />
         </Card>
         <Card className="min-w-0 p-5">
           <CardHeader
-            eyebrow="// band chart"
+            eyebrow="Band chart"
             title="Band leaderboard"
             className="mb-4 px-0 pt-0"
             action={<span className="text-xs text-ink-3">Booked ≠ played</span>}

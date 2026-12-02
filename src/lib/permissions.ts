@@ -4,6 +4,7 @@ export const PERMISSIONS = {
   "members.moderate": "Warn, suspend and revoke room access",
   "members.remove": "Remove members from the club",
   "roles.manage": "Change roles and fine-grained permissions",
+  "badges.manage": "Create club badges and assign office-bearer titles",
   "bookings.manage": "Approve, modify, cancel bookings and record attendance",
   "rooms.manage": "Configure rooms, schedules and maintenance blocks",
   "bands.manage": "Approve, suspend, archive and manage bands",

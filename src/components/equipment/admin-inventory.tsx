@@ -182,7 +182,7 @@ function MaintenanceModal({ item, onClose }: { item: AdminItem; onClose: () => v
           </Select>
         </Field>
         <div>
-          <p className="label-mono mb-2">// history</p>
+          <p className="label-mono mb-2">History</p>
           {item.maintenance.length === 0 ? (
             <p className="text-sm text-ink-3">No maintenance logged yet.</p>
           ) : (
@@ -215,7 +215,7 @@ function RequestsQueue({ requests }: { requests: AdminRequest[] }) {
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <p className="label-mono">// requests</p>
+          <p className="label-mono">Requests</p>
           <h2 className="text-xl font-semibold">Requests queue</h2>
         </div>
         <Segmented

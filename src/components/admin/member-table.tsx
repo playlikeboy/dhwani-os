@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, DoorClosed } from "lucide-react";
+import { ClubBadgePill } from "@/components/badges/club-badge";
 import { Avatar, BatchBadge, Badge } from "@/components/ui/primitives";
 import { ROLE_LABEL } from "@/lib/permissions";
 import { ROLE_LABELS, type MusicalRole } from "@/lib/constants";
@@ -33,6 +34,9 @@ export function MemberTable({ rows }: { rows: AdminMemberRow[] }) {
                     </Badge>
                   ) : null}
                   {m.role !== "member" ? <Badge tone="sage">{ROLE_LABEL[m.role]}</Badge> : null}
+                  {m.badges.map((b) => (
+                    <ClubBadgePill key={b.id} name={b.name} icon={b.icon} tone={b.tone} size="xs" />
+                  ))}
                 </div>
               </div>
               <ChevronRight className="size-4 text-ink-3" />
@@ -81,6 +85,10 @@ export function MemberTable({ rows }: { rows: AdminMemberRow[] }) {
                     <StateBadge state={m.state} />
                     {m.roomBan ? <Badge tone="coral">Room ban</Badge> : null}
                     {m.role !== "member" ? <Badge tone="sage">{ROLE_LABEL[m.role]}</Badge> : null}
+                    {m.badges.slice(0, 2).map((b) => (
+                      <ClubBadgePill key={b.id} name={b.name} icon={b.icon} tone={b.tone} size="xs" />
+                    ))}
+                    {m.badges.length > 2 ? <span className="text-xs text-ink-3">+{m.badges.length - 2}</span> : null}
                   </div>
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">

@@ -41,7 +41,7 @@ export default async function EquipmentPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="// backline status"
+        eyebrow="Backline status"
         title="Gear"
         description="What works, what's broken and what's being fixed — check before you plug in."
         actions={
@@ -62,7 +62,7 @@ export default async function EquipmentPage() {
       />
       {myReports.length > 0 ? (
         <Card className="p-5">
-          <p className="label-mono mb-1">// my reports</p>
+          <p className="label-mono mb-1">My reports</p>
           <h2 className="mb-4 text-xl font-semibold">Issues you reported</h2>
           <ul className="divide-y divide-line">
             {myReports.slice(0, 8).map((r) => (
@@ -88,7 +88,7 @@ export default async function EquipmentPage() {
         </Card>
       ) : null}
       <Card className="p-5">
-        <p className="label-mono mb-1">// my requests</p>
+        <p className="label-mono mb-1">My requests</p>
         <h2 className="mb-4 text-xl font-semibold">Requests</h2>
         <MyRequests
           requests={requests.map((r) => ({

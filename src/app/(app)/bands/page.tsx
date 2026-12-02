@@ -36,17 +36,13 @@ export default async function BandsPage({ searchParams }: { searchParams: SP }) 
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <section className="grain relative overflow-hidden rounded-[1.75rem] bg-[#0f0f0d] px-5 py-7 text-[#f3efe2] sm:px-8 sm:py-10">
-        <div className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-[#c6f432]/20 blur-3xl" />
-        <FloatingNotes className="pointer-events-none absolute right-4 top-4 hidden w-48 text-[#c6f432]/50 sm:block" />
+      <section className="relative overflow-hidden rounded-2xl border border-[#262622] bg-[#0f0f0d] px-5 py-7 text-[#f3efe2] sm:px-8 sm:py-9">
+        <div className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-[#c6f432]/15 blur-3xl" />
+        <FloatingNotes className="pointer-events-none absolute right-4 top-4 hidden w-44 text-[#c6f432]/40 sm:block" />
         <div className="relative max-w-xl">
-          <p className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#c6f432]">
-            <Equalizer bars={4} className="h-3" /> // the lineup
-          </p>
-          <h1 className="font-display text-4xl font-semibold leading-[1] tracking-tight sm:text-5xl">
-            Find your band.
-            <br />
-            <span className="text-[#c6f432]">Or start one.</span>
+          <p className="mb-2 text-xs font-medium text-[#8fa58a]">Society bands</p>
+          <h1 className="font-display text-3xl font-semibold leading-[1.04] tracking-tight sm:text-5xl">
+            Find your band or start one
           </h1>
           <p className="mt-3 text-[15px] text-[#b9b5a6]">
             {bands.length} official {bands.length === 1 ? "band" : "bands"} in the club
@@ -63,11 +59,11 @@ export default async function BandsPage({ searchParams }: { searchParams: SP }) 
             </Button>
           </div>
         </div>
-        <div className="pointer-events-none absolute bottom-5 right-6 hidden gap-4 text-[#c6f432]/80 md:flex">
-          <GuitarIcon className="size-10" />
-          <DrumIcon className="size-10" />
-          <KeysIcon className="size-10" />
-          <MicIcon className="size-10" />
+        <div className="pointer-events-none absolute bottom-5 right-6 hidden gap-4 text-[#c6f432]/75 md:flex">
+          <GuitarIcon className="size-9" />
+          <DrumIcon className="size-9" />
+          <KeysIcon className="size-9" />
+          <MicIcon className="size-9" />
         </div>
       </section>
 
@@ -77,7 +73,6 @@ export default async function BandsPage({ searchParams }: { searchParams: SP }) 
 
       <section aria-labelledby="discover" className="space-y-4">
         <div>
-          <p className="label-mono">// discover</p>
           <h2 id="discover" className="text-xl font-semibold">
             All bands
           </h2>

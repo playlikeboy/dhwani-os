@@ -17,7 +17,7 @@ export default async function NotificationsPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
-        eyebrow="// incoming signal"
+        eyebrow="Incoming signal"
         title="Notifications"
         actions={
           <Button asChild variant="ghost" size="sm">

@@ -32,7 +32,7 @@ export default async function AnnouncementsPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader eyebrow="// from the mic" title="Announcements" description="Every notice from the club and your bands, newest first." />
+      <PageHeader eyebrow="From the mic" title="Announcements" description="Every notice from the club and your bands, newest first." />
       {items.length === 0 ? (
         <EmptyState className="card" art={<MicIcon className="size-12" />} title="All quiet on the mic" description="Club notices will show up here." />
       ) : (

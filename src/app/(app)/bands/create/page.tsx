@@ -13,7 +13,7 @@ export default async function CreateBandPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="// new band · side a"
+        eyebrow="Lineup"
         title="Start a band"
         description="Name it, pick your sound, bring your founders. You can recruit the rest later."
       />

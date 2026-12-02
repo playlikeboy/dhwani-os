@@ -5,12 +5,12 @@ import { db } from "@/db";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui/primitives";
 import { Cassette } from "@/components/music/art";
-import { RangeTabs, parseRange } from "@/components/activity/range-tabs";
+import { RangeTabs } from "@/components/activity/range-tabs";
 import { SummaryGraph } from "@/components/activity/summary-graph";
 import { MonthlyChart } from "@/components/activity/monthly-chart";
 import { ActivityList, ACTIVITY_LABEL } from "@/components/activity/activity-list";
 import { StreakFlame } from "@/components/members/streak";
-import { RANGE_LABELS } from "@/lib/contribution";
+import { RANGE_LABELS, parseRange } from "@/lib/contribution";
 import { requireMember } from "@/server/session";
 import { getMemberActivity } from "@/server/services/activity-stats";
 
@@ -27,7 +27,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="// your sound, over time"
+        eyebrow="Your sound, over time"
         title="Activity"
         description="Every square is a day you actually showed up and played."
         actions={
@@ -61,7 +61,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       <Card className="p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="label-mono">// contribution graph</p>
+            <p className="label-mono">Contribution graph</p>
             <h2 className="text-lg font-semibold">
               {a.rangeTotals.activities} activities · {Math.round((a.rangeTotals.practiceMinutes / 60) * 10) / 10}h ·{" "}
               {a.rangeTotals.activeDays} active days
@@ -99,12 +99,12 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <Card className="p-5">
-            <p className="label-mono">// last 12 months</p>
+            <p className="label-mono">Last 12 months</p>
             <h2 className="text-lg font-semibold">Monthly rhythm</h2>
             <MonthlyChart data={a.monthly} />
           </Card>
           <Card className="p-5">
-            <p className="label-mono">// mix</p>
+            <p className="label-mono">Mix</p>
             <h2 className="mb-4 text-lg font-semibold">By type</h2>
             <ul className="space-y-3">
               {byType.map(([type, n]) => (
@@ -125,7 +125,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
 
       {a.recent.length > 0 ? (
         <Card>
-          <CardHeader eyebrow="// timeline" title="Recent activity" />
+          <CardHeader eyebrow="Timeline" title="Recent activity" />
           <div className="p-3 sm:p-4">
             <ActivityList items={a.recent} />
           </div>

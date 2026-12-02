@@ -192,7 +192,7 @@ function LineupManager({ eventId, people, started }: { eventId: string; people: 
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <p className="label-mono">// lineup & teams</p>
+          <p className="label-mono">Lineup & teams</p>
           <h2 className="text-xl font-semibold">Lineup</h2>
         </div>
         <Modal
@@ -221,7 +221,7 @@ function LineupManager({ eventId, people, started }: { eventId: string; people: 
             {(["bands", "members"] as const).map((k) =>
               results[k].length > 0 ? (
                 <div key={k}>
-                  <p className="label-mono mb-2">// {k}</p>
+                  <p className="label-mono mb-2">{k}</p>
                   <ul className="space-y-1">
                     {results[k].map((c) => (
                       <li key={c.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-2">
@@ -317,7 +317,7 @@ function RegistrationsTable({ eventId, rows, started }: { eventId: string; rows:
     <Card className="p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="label-mono">// guest list</p>
+          <p className="label-mono">Guest list</p>
           <h2 className="text-xl font-semibold">Registrations</h2>
         </div>
         <Segmented

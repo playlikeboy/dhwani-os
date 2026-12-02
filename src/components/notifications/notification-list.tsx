@@ -87,7 +87,7 @@ export function NotificationList({ items }: { items: NotificationView[] }) {
       <div className="space-y-7">
         {groups.map(({ g, rows }) => (
           <section key={g}>
-            <p className="label-mono mb-2">// {g}</p>
+            <p className="label-mono mb-2">{g}</p>
             <ul className="overflow-hidden rounded-[1.25rem] border border-line bg-surface">
               <AnimatePresence initial={false}>
                 {rows.map((n, i) => {

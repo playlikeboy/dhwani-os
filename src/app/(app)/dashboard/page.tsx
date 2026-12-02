@@ -155,7 +155,7 @@ export default async function DashboardPage() {
       {/* Band inbox */}
       {inbox.total + inbox.myRequests.length > 0 ? (
         <Card className="overflow-hidden border-lime-text/30">
-          <CardHeader eyebrow="// band inbox" title={plural(inbox.total, "thing waiting", "things waiting") + " on you"} action={<TextLink href="/bands">Open bands</TextLink>} />
+          <CardHeader eyebrow="Band inbox" title={plural(inbox.total, "thing waiting", "things waiting") + " on you"} action={<TextLink href="/bands">Open bands</TextLink>} />
           <ul className="divide-y divide-line px-2 pb-2 pt-3">
             {inbox.invitations.map((i) => (
               <li key={i.id} className="flex items-center gap-3 rounded-xl px-3 py-3">
@@ -200,7 +200,7 @@ export default async function DashboardPage() {
           {/* Contribution graph */}
           <Card>
             <CardHeader
-              eyebrow="// your rhythm · last 6 months"
+              eyebrow="Last 6 months"
               title={
                 activity.rangeTotals.activities > 0
                   ? `${plural(activity.rangeTotals.activities, "contribution")} · ${formatDuration(activity.rangeTotals.practiceMinutes)}`
@@ -221,7 +221,7 @@ export default async function DashboardPage() {
 
           {/* Upcoming sessions */}
           <Card>
-            <CardHeader eyebrow="// up next" title="Upcoming sessions" action={<TextLink href="/bookings">All bookings</TextLink>} />
+            <CardHeader title="Upcoming sessions" action={<TextLink href="/bookings">All bookings</TextLink>} />
             {upcoming.length === 0 ? (
               <EmptyState
                 art={<Cassette className="w-40" />}
@@ -268,7 +268,7 @@ export default async function DashboardPage() {
           {/* Recent activity */}
           {activity.recent.length > 0 ? (
             <Card>
-              <CardHeader eyebrow="// recent" title="Recent activity" />
+              <CardHeader title="Recent activity" />
               <ol className="relative ml-5 space-y-4 border-l border-line p-5 pl-6">
                 {activity.recent.slice(0, 6).map((a) => (
                   <li key={a.id} className="relative">
@@ -288,7 +288,7 @@ export default async function DashboardPage() {
         <div className="space-y-6">
           {/* My bands */}
           <Card>
-            <CardHeader eyebrow="// my bands" title={myBands.length ? plural(myBands.length, "band") : "No band yet"} action={<TextLink href="/bands">Discover</TextLink>} />
+            <CardHeader title={myBands.length ? plural(myBands.length, "band") : "My bands"} action={<TextLink href="/bands">Discover</TextLink>} />
             {myBands.length === 0 ? (
               <EmptyState
                 art={<FloatingNotes className="w-36" />}
@@ -337,7 +337,7 @@ export default async function DashboardPage() {
 
           {/* Announcements */}
           <Card id="announcements">
-            <CardHeader eyebrow="// the resonance" title="Announcements" />
+            <CardHeader title="Announcements" />
             {announcements.length === 0 ? (
               <p className="p-5 text-sm text-ink-3">No announcements right now.</p>
             ) : (
@@ -366,7 +366,7 @@ export default async function DashboardPage() {
 
           {/* Events */}
           <Card>
-            <CardHeader eyebrow="// on stage" title="Upcoming events" action={<TextLink href="/events">All events</TextLink>} />
+            <CardHeader title="Upcoming events" action={<TextLink href="/events">All events</TextLink>} />
             {events.length === 0 ? (
               <p className="p-5 text-sm text-ink-3">No events announced yet. Stay tuned.</p>
             ) : (

@@ -1,9 +1,10 @@
+import { createHash, randomBytes } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { emailOTP } from "better-auth/plugins";
-import { sendOtpEmail } from "@/server/email/otp";
+import { emailOTP, magicLink } from "better-auth/plugins";
+import { sendMagicLinkEmail, sendOtpEmail } from "@/server/email/otp";
 import { and, eq, ne } from "drizzle-orm";
 
 /** email → user id of accounts that were unverified when an OTP sign-in started. */
@@ -57,6 +58,8 @@ export const auth = betterAuth({
       "/sign-up/email": { window: 3600, max: 5 },
       "/email-otp/send-verification-otp": { window: 600, max: 4 },
       "/sign-in/email-otp": { window: 600, max: 8 },
+      "/sign-in/magic-link": { window: 600, max: 4 },
+      "/magic-link/verify": { window: 600, max: 12 },
     },
   },
   databaseHooks: {
@@ -116,15 +119,44 @@ export const auth = betterAuth({
     }),
   },
   plugins: [
-    // Passwordless sign-in: 6-digit code by email (Cloudflare Email Service). Codes are
-    // stored hashed, expire in 10 minutes and allow 3 attempts.
+    // Passwordless sign-in: 6-digit code + direct magic link in the same email.
+    // Tokens and codes are stored hashed, expire in 10 minutes.
+    magicLink({
+      expiresIn: 600,
+      storeToken: "hashed",
+      sendMagicLink: async ({ email, url }) => {
+        await sendMagicLinkEmail(email, url);
+      },
+    }),
     emailOTP({
       otpLength: 6,
       expiresIn: 600,
       allowedAttempts: 3,
       storeOTP: "hashed",
-      sendVerificationOTP: async ({ email, otp, type }) => {
-        await sendOtpEmail(email, otp, type);
+      sendVerificationOTP: async ({ email, otp, type }, ctx) => {
+        let magicUrl: string | undefined;
+        if (type === "sign-in" && ctx) {
+          const token = randomBytes(24).toString("base64url");
+          const storedToken = createHash("sha256").update(token).digest("base64url");
+          const created = await ctx.context.internalAdapter
+            .createVerificationValue({
+              identifier: `magic-link:${storedToken}`,
+              value: JSON.stringify({ type: "magic-link", email: email.toLowerCase() }),
+              expiresAt: new Date(Date.now() + 600_000),
+            })
+            .catch(() => null);
+          if (created) {
+            const realBaseURL = new URL(ctx.context.baseURL);
+            const pathname = realBaseURL.pathname === "/" ? "" : realBaseURL.pathname;
+            const basePath = pathname ? "" : ctx.context.options.basePath || "";
+            const url = new URL(`${pathname}${basePath}/magic-link/verify`, realBaseURL.origin);
+            url.searchParams.set("token", token);
+            url.searchParams.set("callbackURL", "/auth/callback");
+            url.searchParams.set("errorCallbackURL", "/login?error=magic");
+            magicUrl = url.toString();
+          }
+        }
+        await sendOtpEmail(email, otp, type, magicUrl);
       },
     }),
     nextCookies(),

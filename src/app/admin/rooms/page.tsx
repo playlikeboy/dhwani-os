@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { PageHeader } from "@/components/ui/primitives";
 import { RoomAdmin } from "@/components/bookings/room-admin";
 import { env } from "@/lib/env";
-import { getRoomAdmin, listRoomBlocks } from "@/server/services/rooms";
+import { getRoomAdmin, listOpenOverrides, listRoomBlocks } from "@/server/services/rooms";
 import { requireAdmin } from "@/server/session";
 
 export const metadata: Metadata = { title: "Room & schedule" };
@@ -12,7 +12,10 @@ export const metadata: Metadata = { title: "Room & schedule" };
 export default async function AdminRoomsPage() {
   const actor = await requireAdmin("rooms.manage");
   const room = await getRoomAdmin(db, actor);
-  const blocks = await listRoomBlocks(db, actor, { roomId: room.id, includePast: true, includeCancelled: true });
+  const [blocks, overrides] = await Promise.all([
+    listRoomBlocks(db, actor, { roomId: room.id, includePast: true, includeCancelled: true }),
+    listOpenOverrides(db, actor, { roomId: room.id, includePast: false }),
+  ]);
   const base = (process.env.NEXT_PUBLIC_APP_URL ?? env.appUrl).replace(/\/$/, "");
   const checkInUrl = `${base}/check-in?code=${encodeURIComponent(room.checkInCode)}`;
   const qrSvg = await QRCode.toString(checkInUrl, {
@@ -26,9 +29,9 @@ export default async function AdminRoomsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="// admin · the jam room"
+        eyebrow="Music room"
         title="Room & schedule"
-        description="Opening hours, maintenance blocks and the attendance QR for the music room."
+        description="Weekly opening hours, BIT Mesra holidays & vacations, maintenance blocks, and the attendance QR."
       />
       <RoomAdmin
         room={{
@@ -40,6 +43,7 @@ export default async function AdminRoomsPage() {
           isActive: room.isActive,
         }}
         windows={room.windows}
+        overrides={overrides}
         code={room.checkInCode}
         checkInUrl={checkInUrl}
         qrSvg={qrSvg}

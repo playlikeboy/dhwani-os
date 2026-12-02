@@ -24,11 +24,6 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   return (
     <div className="space-y-6 md:space-y-8">
       <PageHeader
-        eyebrow={
-          <span className="flex items-center gap-2">
-            <Equalizer bars={4} className="h-3 text-lime-text" /> // the charts
-          </span>
-        }
         title="Leaderboard"
         description="Who’s actually playing. Rankings count verified sessions only — booking the room earns nothing on its own."
         actions={

@@ -94,6 +94,22 @@ export const roomBlockSchema = z
   .refine((v) => v.endsAt > v.startsAt, { path: ["endsAt"], message: "End must be after start" });
 export type RoomBlockInput = z.input<typeof roomBlockSchema>;
 
+export const OPEN_OVERRIDE_KINDS = ["holiday", "vacation", "event", "special"] as const;
+export type OpenOverrideKind = (typeof OPEN_OVERRIDE_KINDS)[number];
+
+export const openOverrideSchema = z
+  .object({
+    roomId: z.uuid().optional(),
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a start date"),
+    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick an end date"),
+    kind: z.enum(OPEN_OVERRIDE_KINDS).default("holiday"),
+    title: z.string().trim().min(2, "Give it a short label (e.g. Holiday or BITOTSAV)").max(100),
+    startMinute: z.coerce.number().int().min(0).max(1439).default(0),
+    endMinute: z.coerce.number().int().min(1).max(1440).default(1440),
+  })
+  .refine((v) => v.endDate >= v.startDate, { path: ["endDate"], message: "End date must be on or after start date" })
+  .refine((v) => v.endMinute > v.startMinute, { path: ["endMinute"], message: "End time must be after start time" });
+
 export const adminBookingFilterSchema = z.object({
   status: z.enum(BOOKING_STATUSES).optional(),
   from: z.coerce.date().optional(),

@@ -48,7 +48,7 @@ export function LoginPanel({
     setOtpSent(true);
     setOtp("");
     setCooldown(45);
-    toast.success(`Code sent to ${email.trim()}`);
+    toast.success(`Code and sign-in link sent to ${email.trim()}`);
   };
 
   const verifyCode = async (code: string) => {
@@ -70,7 +70,12 @@ export function LoginPanel({
   const [remember, setRemember] = React.useState(true);
 
   React.useEffect(() => {
-    if (error) toast.error("Sign-in didn’t complete. Please try again.");
+    if (!error) return;
+    if (error === "magic" || error === "INVALID_TOKEN") {
+      toast.error("That sign-in link expired or was already used. Request a fresh one.");
+    } else {
+      toast.error("Sign-in didn’t complete. Please try again.");
+    }
   }, [error]);
 
   const google = async () => {
@@ -147,7 +152,7 @@ export function LoginPanel({
                 setOtpSent(false);
               }}
               options={[
-                { value: "otp", label: "Email code" },
+                { value: "otp", label: "Link & code" },
                 { value: "signin", label: "Password" },
                 { value: "signup", label: "New account" },
               ]}
@@ -175,7 +180,10 @@ export function LoginPanel({
           {mode === "otp" ? (
             <>
               {otpSent ? (
-                <Field label="6-digit code" hint={`Sent to ${email}. Check spam if it's not there in a minute.`}>
+                <Field
+                  label="6-digit code"
+                  hint={`Sent to ${email}. Tap the direct sign-in link in the email or enter the code here.`}
+                >
                   <Input
                     name="otp"
                     value={otp}
@@ -195,7 +203,7 @@ export function LoginPanel({
                 </Field>
               ) : null}
               <Button type="submit" size="lg" className="w-full" loading={busy === "otp"} disabled={busy !== null || (otpSent && otp.length !== 6)} data-sound="strum">
-                {otpSent ? "Verify & sign in" : "Email me a sign-in code"}
+                {otpSent ? "Verify & sign in" : "Email me a sign-in link & code"}
               </Button>
               {otpSent ? (
                 <button
@@ -204,10 +212,10 @@ export function LoginPanel({
                   disabled={cooldown > 0 || busy !== null}
                   onClick={sendCode}
                 >
-                  {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
+                  {cooldown > 0 ? `Resend email in ${cooldown}s` : "Resend link & code"}
                 </button>
               ) : (
-                <p className="text-xs text-[#7b776a]">No password needed. New here? The code creates your account; an admin approves it before you can book.</p>
+                <p className="text-xs text-[#7b776a]">We’ll send a one-click sign-in link along with a 6-digit code. No password needed.</p>
               )}
             </>
           ) : (

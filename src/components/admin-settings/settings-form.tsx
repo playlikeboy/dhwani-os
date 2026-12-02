@@ -19,7 +19,7 @@ type F = NumField | BoolField | TextField | SelectField;
 const SECTIONS: Array<{ section: SettingsSection; eyebrow: string; title: string; fields: F[] }> = [
   {
     section: "booking",
-    eyebrow: "// room booking",
+    eyebrow: "Room booking",
     title: "Booking rules",
     fields: [
       { kind: "number", key: "defaultDurationMinutes", label: "Default session length", suffix: "min", min: 15 },
@@ -40,13 +40,13 @@ const SECTIONS: Array<{ section: SettingsSection; eyebrow: string; title: string
   },
   {
     section: "membership",
-    eyebrow: "// people",
+    eyebrow: "People",
     title: "Membership",
     fields: [{ kind: "bool", key: "requireApproval", label: "New members need approval", hint: "Strongly recommended — only approved Dhwani members can book the room." }],
   },
   {
     section: "bands",
-    eyebrow: "// bands",
+    eyebrow: "Bands",
     title: "Band rules",
     fields: [
       { kind: "bool", key: "requireApproval", label: "New bands need approval" },
@@ -56,7 +56,7 @@ const SECTIONS: Array<{ section: SettingsSection; eyebrow: string; title: string
   },
   {
     section: "visibility",
-    eyebrow: "// privacy",
+    eyebrow: "Privacy",
     title: "Member visibility",
     fields: [
       { kind: "bool", key: "showBookerNames", label: "Show who booked each slot", hint: "Off: members see “Reserved” instead of names." },
@@ -65,7 +65,7 @@ const SECTIONS: Array<{ section: SettingsSection; eyebrow: string; title: string
   },
   {
     section: "activity",
-    eyebrow: "// contribution graph",
+    eyebrow: "Contribution graph",
     title: "Activity graph",
     fields: [
       { kind: "number", key: "minCountedMinutes", label: "Shortest session that counts", suffix: "min" },
@@ -74,7 +74,7 @@ const SECTIONS: Array<{ section: SettingsSection; eyebrow: string; title: string
   },
   {
     section: "notifications",
-    eyebrow: "// notifications",
+    eyebrow: "Notifications",
     title: "Notifications",
     fields: [
       { kind: "number", key: "reminderMinutesBefore", label: "Booking reminder", suffix: "min before" },
@@ -83,7 +83,7 @@ const SECTIONS: Array<{ section: SettingsSection; eyebrow: string; title: string
   },
   {
     section: "meetings",
-    eyebrow: "// meetings",
+    eyebrow: "Meetings",
     title: "Meeting reminders",
     fields: [
       { kind: "number", key: "firstReminderMinutes", label: "First reminder", suffix: "min before (0 = off)" },
@@ -92,7 +92,7 @@ const SECTIONS: Array<{ section: SettingsSection; eyebrow: string; title: string
   },
   {
     section: "club",
-    eyebrow: "// identity",
+    eyebrow: "Identity",
     title: "Club & academic calendar",
     fields: [
       { kind: "text", key: "name", label: "Club name" },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginPanel } from "@/components/auth/login-panel";
-import { DhwaniLogo, Equalizer, Vinyl, Waveform } from "@/components/music/art";
+import { DhwaniLogo, Vinyl, Waveform } from "@/components/music/art";
 import { env } from "@/lib/env";
 import { getActor, homeFor } from "@/server/session";
 
@@ -12,43 +12,38 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (actor) redirect(homeFor(actor));
   const { error } = await searchParams;
   return (
-    <main className="grain relative flex min-h-dvh flex-col overflow-hidden bg-[#0b0b0a] text-[#f3efe2] lg:grid lg:grid-cols-[1.15fr_1fr]">
+    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-[#0b0b0a] text-[#f3efe2] lg:grid lg:grid-cols-[1.15fr_1fr]">
       {/* Stage */}
-      <section className="relative flex min-h-[46dvh] flex-col justify-between overflow-hidden p-6 sm:p-10 lg:min-h-dvh">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-[30rem] rounded-full bg-[#c6f432]/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 left-10 size-[26rem] rounded-full bg-[#ff6b4a]/10 blur-3xl" />
+      <section className="relative flex min-h-[40dvh] flex-col justify-between overflow-hidden p-6 sm:p-10 lg:min-h-dvh">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-[30rem] rounded-full bg-[#c6f432]/12 blur-3xl" />
         <div className="relative flex items-center gap-3">
-          <DhwaniLogo size={44} />
+          <DhwaniLogo size={42} />
           <div>
             <p className="font-display text-xl font-bold leading-none">Dhwani OS</p>
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8fa58a]">BIT Mesra · est. 1998</p>
+            <p className="mt-1 text-xs text-[#8fa58a]">Music Society · BIT Mesra</p>
           </div>
         </div>
         <div className="relative my-8 lg:my-0">
-          <p className="mb-4 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#c6f432]">
-            <Equalizer bars={4} className="h-3" /> // signal_flow: on
-          </p>
-          <h1 className="max-w-xl font-display text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.04em] sm:text-6xl xl:text-7xl">
-            Make music.
-            <br />
-            Find your people.
-            <br />
-            <span className="text-[#c6f432]">Own the stage.</span>
+          <h1 className="max-w-xl font-display text-[2.5rem] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-6xl xl:text-[4.25rem]">
+            Make music. Find your people. Own the stage.
           </h1>
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#b9b5a6]">
+            Book the jam room, coordinate rehearsals, check room key status, and track your practice streak.
+          </p>
         </div>
-        <div className="relative h-20 text-[#c6f432] sm:h-28">
+        <div className="relative h-16 text-[#c6f432]/85 sm:h-24">
           <Waveform bars={56} />
         </div>
-        <Vinyl className="pointer-events-none absolute -right-28 top-1/2 hidden w-[26rem] -translate-y-1/2 opacity-90 xl:block" />
+        <Vinyl className="pointer-events-none absolute -right-28 top-1/2 hidden w-[26rem] -translate-y-1/2 opacity-80 xl:block" />
       </section>
 
       {/* Sign in */}
       <section className="relative flex flex-1 items-center justify-center rounded-t-[2rem] bg-[#f5f1e6] p-6 text-[#15150f] sm:p-10 lg:rounded-none lg:rounded-l-[2.5rem]">
-        <div className="w-full max-w-sm animate-rise">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#7b776a]">Side A · Track 01</p>
-          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Welcome to the jam room</h2>
+        <div className="w-full max-w-sm">
+          <p className="text-xs font-medium text-[#7b776a]">Member sign in</p>
+          <h2 className="mt-1.5 font-display text-3xl font-semibold tracking-tight">Welcome to the jam room</h2>
           <p className="mb-8 mt-2 text-[15px] text-[#4a483e]">
-            {env.googleConfigured ? "Sign in with Google or your email." : "Sign in with a code sent to your email."} New faces are reviewed by the club before they can book the room.
+            {env.googleConfigured ? "Sign in with Google or your email." : "Sign in with a magic link or code sent to your email."} New faces are reviewed by the club before they can book the room.
           </p>
           <LoginPanel googleEnabled={env.googleConfigured} passwordEnabled={env.emailPassword} devLogin={env.devLogin} error={error} />
           <p className="mt-8 text-xs leading-relaxed text-[#7b776a]">

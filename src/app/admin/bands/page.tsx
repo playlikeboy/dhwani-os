@@ -33,7 +33,7 @@ export default async function AdminBandsPage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="// the lineup" title="Bands" description="Approve new bands and keep the official roster in tune." />
+      <PageHeader eyebrow="The lineup" title="Bands" description="Approve new bands and keep the official roster in tune." />
       <TabLinks
         active={status}
         tabs={[

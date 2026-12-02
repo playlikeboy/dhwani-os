@@ -376,7 +376,7 @@ export function Highlights({
       </div>
       {byRole.length > 0 ? (
         <div>
-          <p className="label-mono mb-3">// top of each section</p>
+          <p className="label-mono mb-3">Top of each section</p>
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
             {byRole.map((r) => (
               <Link

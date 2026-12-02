@@ -63,14 +63,14 @@ export default async function AdminBandPage({ params }: { params: Promise<{ id: 
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader eyebrow="// roster" title="Members" />
+          <CardHeader eyebrow="Roster" title="Members" />
           <div className="p-4">
             <BandMembersAdmin bandId={band.id} members={band.members} editable={live} />
           </div>
         </Card>
         <div className="space-y-6">
           <Card>
-            <CardHeader eyebrow="// room" title="Booking history" />
+            <CardHeader eyebrow="Room" title="Booking history" />
             <ul className="space-y-1 p-4">
               {history.length === 0 ? (
                 <li className="text-sm text-ink-3">No bookings yet.</li>
@@ -90,7 +90,7 @@ export default async function AdminBandPage({ params }: { params: Promise<{ id: 
             </ul>
           </Card>
           <Card>
-            <CardHeader eyebrow="// timeline" title="Membership history" />
+            <CardHeader eyebrow="Timeline" title="Membership history" />
             <ul className="space-y-1.5 p-4 text-sm">
               {band.history.length === 0 ? (
                 <li className="text-ink-3">Nothing yet.</li>

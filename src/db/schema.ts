@@ -332,6 +332,40 @@ export const memberPermissions = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.permissionKey] })],
 );
 
+export const clubBadges = pgTable(
+  "club_badges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    slug: text("slug").notNull().unique(),
+    description: text("description"),
+    icon: text("icon").notNull().default("award"),
+    tone: text("tone").notNull().default("lime"),
+    sortOrder: integer("sort_order").notNull().default(100),
+    isActive: boolean("is_active").notNull().default(true),
+    createdBy: text("created_by").references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("club_badges_name_ci_idx").on(sql`lower(${t.name})`)],
+);
+
+export const memberBadges = pgTable(
+  "member_badges",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    badgeId: uuid("badge_id")
+      .notNull()
+      .references(() => clubBadges.id, { onDelete: "cascade" }),
+    assignedBy: text("assigned_by").references(() => users.id),
+    note: text("note"),
+    assignedAt: ts("assigned_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.badgeId] }), index("member_badges_badge_idx").on(t.badgeId)],
+);
+
 export const moderationActions = pgTable(
   "moderation_actions",
   {
@@ -415,6 +449,31 @@ export const roomBlocks = pgTable(
   (t) => [
     index("room_blocks_room_time_idx").on(t.roomId, t.startsAt),
     check("room_block_window", sql`${t.endsAt} > ${t.startsAt}`),
+  ],
+);
+
+/** Date-specific extra open hours (holidays, vacations, campus fests, whole-day overrides). */
+export const roomOpenOverrides = pgTable(
+  "room_open_overrides",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    endDate: date("end_date", { mode: "string" }).notNull(),
+    kind: text("kind").notNull().default("holiday"),
+    title: text("title").notNull(),
+    startMinute: integer("start_minute").notNull().default(0),
+    endMinute: integer("end_minute").notNull().default(1440),
+    isActive: boolean("is_active").notNull().default(true),
+    createdBy: text("created_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("room_open_overrides_room_dates_idx").on(t.roomId, t.startDate, t.endDate),
+    check("open_override_dates", sql`${t.endDate} >= ${t.startDate}`),
+    check("open_override_minutes", sql`${t.startMinute} >= 0 AND ${t.endMinute} <= 1440 AND ${t.startMinute} < ${t.endMinute}`),
   ],
 );
 

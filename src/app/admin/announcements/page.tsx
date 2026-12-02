@@ -17,7 +17,7 @@ export default async function AdminAnnouncementsPage() {
   );
   return (
     <div>
-      <PageHeader eyebrow="// public address" title="Announcements" description="Club-wide notices. Important and urgent ones are pinned to every dashboard as banners." />
+      <PageHeader eyebrow="Public address" title="Announcements" description="Club-wide notices. Important and urgent ones are pinned to every dashboard as banners." />
       <AdminAnnouncements
         canBroadcast={can(actor, "communications.send")}
         items={rows.map((a) => ({

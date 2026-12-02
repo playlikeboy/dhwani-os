@@ -32,7 +32,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
       <Link href="/admin/events" className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" /> All events
       </Link>
-      <PageHeader eyebrow={`// ${EVENT_TYPE_LABELS[ev.type]}`} title={ev.title} description={ev.venue} />
+      <PageHeader eyebrow={`${EVENT_TYPE_LABELS[ev.type]}`} title={ev.title} description={ev.venue} />
       <AdminEventManager
         event={{
           id: ev.id,

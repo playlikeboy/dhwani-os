@@ -151,7 +151,7 @@ export default async function BandPage({ params }: { params: Params }) {
           {/* Activity */}
           <Card className="overflow-hidden">
             <CardHeader
-              eyebrow="// rehearsal graph · last 12 months"
+              eyebrow="Rehearsal graph · last 12 months"
               title={`${activity.rangeTotals.sessions} sessions · ${formatDuration(activity.rangeTotals.practiceMinutes)}`}
             />
             <div className="overflow-x-auto p-5 pt-4 scrollbar-none">
@@ -161,7 +161,7 @@ export default async function BandPage({ params }: { params: Params }) {
 
           {/* About */}
           <Card className="p-5">
-            <p className="label-mono mb-2">// liner notes</p>
+            <p className="label-mono mb-2">Liner notes</p>
             <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{band.description}</p>
             {band.rehearsalInfo ? (
               <p className="mt-4 flex items-start gap-2 rounded-2xl bg-surface-2 p-3 text-sm">
@@ -197,7 +197,7 @@ export default async function BandPage({ params }: { params: Params }) {
 
           {/* Members */}
           <Card>
-            <CardHeader eyebrow="// lineup" title={`${band.members.length} ${band.members.length === 1 ? "member" : "members"}`} />
+            <CardHeader eyebrow="Lineup" title={`${band.members.length} ${band.members.length === 1 ? "member" : "members"}`} />
             <ul className="grid gap-2 p-4 sm:grid-cols-2">
               {band.members.map((m, i) => {
                 const role = m.instrument ?? m.primaryRole;
@@ -229,7 +229,7 @@ export default async function BandPage({ params }: { params: Params }) {
           {/* Booking history */}
           {insider ? (
             <Card>
-              <CardHeader eyebrow="// session log" title="Booking history" />
+              <CardHeader eyebrow="Session log" title="Booking history" />
               {history.length === 0 ? (
                 <EmptyState title="No sessions yet" description="Book the music room for your first rehearsal." className="py-8" />
               ) : (
@@ -261,7 +261,7 @@ export default async function BandPage({ params }: { params: Params }) {
         <aside className="space-y-6">
           {/* Open positions */}
           <Card className="p-5">
-            <p className="label-mono mb-3">// open positions</p>
+            <p className="label-mono mb-3">Open positions</p>
             {band.openPositions.length === 0 ? (
               <p className="text-sm text-ink-3">Not recruiting right now.</p>
             ) : (
@@ -289,7 +289,7 @@ export default async function BandPage({ params }: { params: Params }) {
 
           {/* Upcoming */}
           <Card className="p-5">
-            <p className="label-mono mb-3">// up next in the room</p>
+            <p className="label-mono mb-3">Up next in the room</p>
             {band.upcomingSessions.length === 0 ? (
               <p className="text-sm text-ink-3">No sessions booked.</p>
             ) : (
@@ -311,7 +311,7 @@ export default async function BandPage({ params }: { params: Params }) {
           {band.history.length > 0 ? (
             <Card className="p-5">
               <p className="label-mono mb-3 flex items-center gap-1.5">
-                <History className="size-3.5" /> // membership history
+                <History className="size-3.5" /> Membership history
               </p>
               <ol className="relative space-y-3 border-l border-line pl-4">
                 {band.history.slice(0, 15).map((h) => (
@@ -327,7 +327,7 @@ export default async function BandPage({ params }: { params: Params }) {
           ) : null}
 
           <Card className="p-5 text-sm">
-            <p className="label-mono mb-2">// pressing info</p>
+            <p className="label-mono mb-2">Pressing info</p>
             <p className="flex items-center gap-2 text-ink-2">
               <Users className="size-4" /> Formed {formatDay(new Date(band.createdAt))}
             </p>

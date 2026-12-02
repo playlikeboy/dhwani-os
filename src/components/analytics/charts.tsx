@@ -29,7 +29,7 @@ export function TrendsChart({ data }: { data: TrendPoint[] }) {
   const short = data.map((d) => ({ ...d, short: d.label.split(" ")[0]?.slice(0, 3) ?? d.label }));
   return (
     <ChartCard
-      eyebrow="// monthly trend"
+      eyebrow="Monthly trend"
       title="Booked vs actually played"
       description="A booking only becomes a session when someone checks in. The gap is the story."
       legend={[
@@ -72,7 +72,7 @@ export function HoursChart({ data }: { data: TrendPoint[] }) {
   const short = data.map((d) => ({ ...d, short: d.label.split(" ")[0]?.slice(0, 3) ?? d.label }));
   const last = short[short.length - 1];
   return (
-    <ChartCard eyebrow="// practice hours" title="Room-hours played per month">
+    <ChartCard eyebrow="Practice hours" title="Room-hours played per month">
       <div className="relative h-48">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={short} margin={{ top: 16, right: 30, left: -18, bottom: 0 }}>
@@ -127,7 +127,7 @@ export function WeekdayChart({ data }: { data: Array<{ weekday: number; label: s
   const ordered = MON_FIRST.map((d) => data[d]!).map((d) => ({ ...d, short: d.label.slice(0, 3) }));
   return (
     <ChartCard
-      eyebrow="// busiest days"
+      eyebrow="Busiest days"
       title="When the room fills up"
       legend={[
         { label: "Booked", color: SERIES.booked },
@@ -156,7 +156,7 @@ export function HourChart({ data }: { data: Array<{ hour: number; bookings: numb
   const animate = useAnimate();
   const rows = data.map((d) => ({ ...d, short: hourLabel(d.hour) }));
   return (
-    <ChartCard eyebrow="// favourite slots" title="Session start times (IST)" description="Attended sessions by starting hour.">
+    <ChartCard eyebrow="Favourite slots" title="Session start times (IST)" description="Attended sessions by starting hour.">
       <div className="h-52">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} barCategoryGap={2} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}>
@@ -188,7 +188,7 @@ export function Heatmap({ heatmap, attended }: { heatmap: number[][]; attended: 
     ? `${DAY_NAMES[hover.d]} ${String(hover.h).padStart(2, "0")}:00 — ${heatmap[hover.d]![hover.h]} booked · ${attended[hover.d]![hover.h]} attended`
     : "Hover or tap a cell";
   return (
-    <ChartCard eyebrow="// heat" title="The room’s rhythm" description="Bookings by weekday and start hour (IST). Darker = busier.">
+    <ChartCard eyebrow="Heat" title="The room’s rhythm" description="Bookings by weekday and start hour (IST). Darker = busier.">
       <div className="overflow-x-auto scrollbar-none">
         <div className="min-w-[560px]">
           <div className="grid grid-cols-[2.25rem_repeat(24,minmax(0,1fr))] gap-[3px]">
@@ -250,7 +250,7 @@ export function UtilizationGauge({ value, bookedHours, availableHours }: { value
   const c = Math.PI * r; // half circle
   const clamped = Math.max(0, Math.min(1, value));
   return (
-    <ChartCard eyebrow="// utilisation" title="How full is the room?" description="Booked (attended or upcoming) hours ÷ bookable hours.">
+    <ChartCard eyebrow="Utilisation" title="How full is the room?" description="Booked (attended or upcoming) hours ÷ bookable hours.">
       <div className="flex flex-col items-center">
         <svg viewBox="0 0 180 104" className="w-full max-w-[16rem]" role="img" aria-label={`Room utilisation ${pct(clamped)}`}>
           <path d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="var(--surface-3)" strokeWidth="14" strokeLinecap="round" />
@@ -301,7 +301,7 @@ export function OutcomeBar({
     { key: "noshow", label: "No-show", value: noShows, color: SERIES.negative, ink: "#fff" },
   ].filter((p) => p.value > 0);
   return (
-    <ChartCard eyebrow="// outcomes" title="What happened to every booking">
+    <ChartCard eyebrow="Outcomes" title="What happened to every booking">
       {total === 0 ? (
         <p className="py-6 text-center text-sm text-ink-3">No bookings in this period yet.</p>
       ) : (
