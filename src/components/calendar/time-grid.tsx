@@ -245,18 +245,18 @@ export function TimeGrid({
           })}
           {anyEvents ? (
             <>
-              <div className="label-mono flex items-center justify-center border-t border-line !text-[8px]">events</div>
+              <div className="label-mono flex items-center justify-center border-t border-line !text-[8px]">club</div>
               {dates.map((d) => (
                 <div key={d} className={cn("flex min-h-7 flex-col gap-0.5 border-t border-line p-0.5", cols > 1 && "border-l")}>
                   {eventsFor(d).map((ev) => (
                     <Link
                       key={ev.id}
-                      href={`/events/${ev.slug}`}
+                      href={ev.href ?? `/events/${ev.slug}`}
                       className="truncate rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-white"
                       style={{ background: ev.accentColor }}
                       title={`${ev.title} · ${formatTime(ev.startsAt)} · ${ev.venue}`}
                     >
-                      ★ {ev.title}
+                      {ev.kind === "meeting" ? "◆" : "★"} {ev.title}
                     </Link>
                   ))}
                 </div>

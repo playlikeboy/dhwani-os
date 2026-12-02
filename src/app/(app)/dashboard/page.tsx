@@ -21,6 +21,8 @@ import { requireMember } from "@/server/session";
 import { getKeyStatus, pendingConfirmationsFor } from "@/server/services/keys";
 import { KeyStatusCard } from "@/components/keys/key-status-card";
 import { ImportantAnnouncementBanner } from "@/components/announcements/important-banner";
+import { UpcomingMeetingsCard } from "@/components/meetings/upcoming-meetings-card";
+import { listMeetingsForUser } from "@/server/services/meetings";
 import { PendingConfirmationCard } from "@/components/keys/key-actions";
 
 export const metadata: Metadata = { title: "Home" };
@@ -29,7 +31,7 @@ const STATUS_TONE = { pending: "amber", confirmed: "lime" } as const;
 
 export default async function DashboardPage() {
   const actor = await requireMember();
-  const [stats, activity, upcoming, myBands, inbox, rooms, announcements, events, keyStatus, keyPending] = await Promise.all([
+  const [stats, activity, upcoming, myBands, inbox, rooms, announcements, events, keyStatus, keyPending, meetings] = await Promise.all([
     getMemberStats(db, actor.userId),
     getMemberActivity(db, actor.userId, { range: "6m" }),
     listMyBookings(db, actor.userId, { scope: "upcoming", limit: 6 }),
@@ -40,6 +42,7 @@ export default async function DashboardPage() {
     listEvents(db, actor, { scope: "upcoming" }),
     getKeyStatus(db),
     pendingConfirmationsFor(db, actor.userId),
+    listMeetingsForUser(db, actor, { scope: "upcoming", limit: 3 }),
   ]);
   const next = upcoming[0];
   const room = rooms[0];
@@ -136,6 +139,8 @@ export default async function DashboardPage() {
           {keyStatus ? <KeyStatusCard status={keyStatus} me={actor.userId} variant="compact" /> : null}
         </section>
       ) : null}
+
+      {meetings.length > 0 ? <UpcomingMeetingsCard meetings={meetings} /> : null}
 
       {/* Stats */}
       <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

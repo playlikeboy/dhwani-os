@@ -21,6 +21,7 @@ import {
   KeyRound,
   Mail,
   Send,
+  CalendarClock,
   type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
@@ -35,6 +36,7 @@ export const MEMBER_NAV: NavItem[] = [
   { href: "/bands", label: "Bands", icon: Guitar },
   { href: "/members", label: "Musicians", icon: Users },
   { href: "/events", label: "Events", icon: PartyPopper },
+  { href: "/meetings", label: "Meetings", icon: CalendarClock },
   { href: "/announcements", label: "Announcements", icon: Megaphone },
   { href: "/activity", label: "Activity", icon: Activity },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
@@ -60,6 +62,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/events", label: "Events", icon: PartyPopper, permission: "events.manage" },
   { href: "/admin/equipment", label: "Equipment", icon: Speaker, anyOf: ["equipment.manage", "equipment.repair"] },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone, permission: "announcements.manage" },
+  { href: "/admin/meetings", label: "Meetings", icon: CalendarClock, permission: "meetings.manage" },
   { href: "/admin/communications", label: "Communications", icon: Send, permission: "communications.send" },
   { href: "/admin/email-log", label: "Email log", icon: Mail, permission: "communications.send" },
   { href: "/admin/analytics", label: "Analytics", icon: Activity, permission: "analytics.view" },

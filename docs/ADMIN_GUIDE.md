@@ -197,3 +197,37 @@ Notes:
 - Demo password logins work only when `ENABLE_DEV_LOGIN=true` and outside production.
 - `pnpm db:seed --reset-demo` removes and recreates only demo rows. Add `--only-reset` to stop after removal.
 - The seed refuses to run in production unless `--force-demo` is passed. **Never seed a production database you care about.**
+
+## Keys
+`/admin/keys` (permission `keys.manage`, held by moderators and admins):
+- **Correct holder:** sets who really has the keys, or "unknown". The wrong record stays in history and a correction is added that points at it.
+- **Offline handover:** records a handover that happened outside the app. It shows as "Recorded by admin".
+- **Mark missing / recovered:** marking missing alerts every active member, including by email.
+- **Disputes:** correct the holder first, then resolve the dispute with a note.
+- **Export CSV** downloads the full movement history.
+
+## Equipment repairs
+`/admin/equipment`:
+- **Who can use it:** `equipment.repair` gives access to the Repair queue and All reports tabs. `equipment.manage` also gives the Inventory tab.
+- **Order:** safety reports come first, then the oldest.
+- **Steps:** acknowledge → in progress / waiting for parts → repaired → **verify working**. Only verification turns an item green.
+- **Unlisted gear:** link the report to an existing item, or create the item from the report.
+
+## Meetings
+`/admin/meetings` (`meetings.manage`):
+- **Publishing:** sends the invitations.
+- **Rescheduling:** notifies everyone and replaces the reminders.
+- **Reminder offsets:** set in Club settings → Meeting reminders.
+
+## Communications
+`/admin/communications` (`communications.send`):
+- **Before you send:** always check the recipient count and send a test.
+- **Retries:** "Retry failed" never re-sends to people who already received the email.
+- **Delivery records:** every email the system sends, transactional or bulk, appears in `/admin/email-log`.
+
+## Email provider
+Set `EMAIL_FROM` plus either:
+- **Cloudflare:** `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_EMAIL_API_TOKEN` (a token with Email Sending permission; the sending domain must be onboarded in Cloudflare Email Service), or
+- **Resend:** `RESEND_API_KEY`.
+
+Without either, emails are marked `skipped` in the log; nothing is silently lost.

@@ -1,7 +1,7 @@
 "use client";
 import { dayLong } from "./types";
 import Link from "next/link";
-import { CalendarX2, Lock, Star } from "lucide-react";
+import { CalendarX2, Lock, Star, Users } from "lucide-react";
 import { Badge, EmptyState } from "@/components/ui/primitives";
 import { Equalizer } from "@/components/music/art";
 import { formatDuration, formatTime, localDateOf, type LocalDate } from "@/lib/time";
@@ -11,7 +11,7 @@ import { occupies, type ScheduleData } from "./types";
 type Item =
   | { kind: "booking"; at: Date; end: Date; id: string; title: string; sub: string; mine: boolean; pending: boolean; href: string }
   | { kind: "block"; at: Date; end: Date; id: string; title: string }
-  | { kind: "event"; at: Date; end: Date; id: string; title: string; sub: string; href: string; color: string };
+  | { kind: "event"; at: Date; end: Date; id: string; title: string; sub: string; href: string; color: string; meeting?: boolean };
 
 export function AgendaView({ data, from, now }: { data: ScheduleData; from: LocalDate; now: Date }) {
   const items: Item[] = [
@@ -38,8 +38,9 @@ export function AgendaView({ data, from, now }: { data: ScheduleData; from: Loca
         id: e.id,
         title: e.title,
         sub: e.venue,
-        href: `/events/${e.slug}`,
+        href: e.href ?? `/events/${e.slug}`,
         color: e.accentColor,
+        meeting: e.kind === "meeting",
       })),
   ].sort((a, b) => a.at.getTime() - b.at.getTime());
 
@@ -86,7 +87,9 @@ export function AgendaView({ data, from, now }: { data: ScheduleData; from: Loca
                   />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1.5 truncate font-semibold">
-                      {it.kind === "event" ? <Star className="size-3.5 text-coral" /> : null}
+                      {it.kind === "event" ? (
+                        it.meeting ? <Users className="size-3.5" style={{ color: it.color }} /> : <Star className="size-3.5 text-coral" />
+                      ) : null}
                       {it.kind === "block" ? <Lock className="size-3.5 text-coral" /> : null}
                       <span className="truncate">{it.kind === "block" ? `Room blocked — ${it.title}` : it.title}</span>
                     </p>

@@ -55,6 +55,13 @@ export const notificationSettingsSchema = z.object({
   notifyAdminsOnPending: z.boolean().default(true),
 });
 
+export const meetingSettingsSchema = z.object({
+  /** Minutes before a meeting for the first reminder (0 = off). */
+  firstReminderMinutes: z.number().int().min(0).max(10080).default(1440),
+  /** Minutes before a meeting for the second reminder (0 = off). */
+  secondReminderMinutes: z.number().int().min(0).max(10080).default(60),
+});
+
 export const settingsSchema = z.object({
   booking: bookingSettingsSchema.prefault({}),
   club: clubSettingsSchema.prefault({}),
@@ -63,6 +70,7 @@ export const settingsSchema = z.object({
   visibility: visibilitySettingsSchema.prefault({}),
   activity: activitySettingsSchema.prefault({}),
   notifications: notificationSettingsSchema.prefault({}),
+  meetings: meetingSettingsSchema.prefault({}),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

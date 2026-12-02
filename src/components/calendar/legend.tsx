@@ -26,6 +26,9 @@ export function CalendarLegend({ className }: { className?: string }) {
         <span className={item}>
           <span className="size-3 rounded-full bg-coral" /> Club event
         </span>
+        <span className={item}>
+          <span className="size-3 rotate-45 rounded-[2px] bg-[#9b8cff]" /> Meeting
+        </span>
       </div>
     </div>
   );

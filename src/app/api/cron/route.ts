@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { deliverPending } from "@/server/deliver";
 import { runAnnouncementFanout } from "@/server/services/announcements";
 import { runScheduledCampaigns } from "@/server/services/campaigns";
+import { runMeetingReminders } from "@/server/services/meetings";
 import { finalizePastBookings } from "@/server/services/bookings";
 import { sendBookingReminders } from "@/server/services/notifications";
 
@@ -43,6 +44,7 @@ export async function GET(request: Request) {
   for (const [name, job] of [
     ["announcements", () => runAnnouncementFanout(db, now)],
     ["campaigns", () => runScheduledCampaigns(db, now)],
+    ["meetingReminders", () => runMeetingReminders(db, now)],
   ] as const) {
     try {
       out[name] = await job();

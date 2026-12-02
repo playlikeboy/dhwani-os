@@ -6,6 +6,7 @@ import { CAL_VIEWS, rangeInstants, type CalView } from "@/components/calendar/ty
 import { loadBookingFormContext } from "@/components/bookings/server-context";
 import { getSchedule } from "@/server/services/bookings";
 import { getCalendarEvents } from "@/server/services/events";
+import { meetingsAsCalendarEvents } from "@/server/services/meetings";
 import { requireMember } from "@/server/session";
 import { todayLocal, type LocalDate } from "@/lib/time";
 
@@ -18,10 +19,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const view: CalView = explicitView ? (sp.view as CalView) : "week";
   const date: LocalDate = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : todayLocal();
   const range = rangeInstants(view, date);
-  const [ctx, schedule, events] = await Promise.all([
+  const [ctx, schedule, events, meetings] = await Promise.all([
     loadBookingFormContext(actor),
     getSchedule(db, actor, range),
     getCalendarEvents(db, range),
+    meetingsAsCalendarEvents(db, actor, range),
   ]);
   return (
     <>
@@ -35,7 +37,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         initialView={view}
         explicitView={explicitView}
         initialDate={date}
-        initialData={{ ...schedule, events }}
+        initialData={{ ...schedule, events: [...events, ...meetings] }}
         ctx={ctx}
         userName={actor.displayName}
         serverNow={new Date().toISOString()}

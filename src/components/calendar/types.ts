@@ -24,6 +24,9 @@ export type CalEvent = {
   startsAt: Date;
   endsAt: Date;
   accentColor: string;
+  /** Club meetings share this layer; they link to /meetings/[id] instead of /events/[slug]. */
+  kind?: "event" | "meeting";
+  href?: string;
 };
 export type ScheduleData = { bookings: CalBooking[]; blocks: CalBlock[]; events: CalEvent[] };
 

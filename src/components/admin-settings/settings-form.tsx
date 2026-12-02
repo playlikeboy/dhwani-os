@@ -82,6 +82,15 @@ const SECTIONS: Array<{ section: SettingsSection; eyebrow: string; title: string
     ],
   },
   {
+    section: "meetings",
+    eyebrow: "// meetings",
+    title: "Meeting reminders",
+    fields: [
+      { kind: "number", key: "firstReminderMinutes", label: "First reminder", suffix: "min before (0 = off)" },
+      { kind: "number", key: "secondReminderMinutes", label: "Second reminder", suffix: "min before (0 = off)" },
+    ],
+  },
+  {
     section: "club",
     eyebrow: "// identity",
     title: "Club & academic calendar",

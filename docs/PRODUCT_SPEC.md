@@ -192,3 +192,47 @@ Overview, Members, Bands, Bookings, Room & schedule, Events, Equipment, Announce
 | Seed data is flagged | `is_demo = true`, `@demo.dhwani.local` emails, `demo-…` ids, and `[demo]` notes on equipment. `--reset-demo` removes only those rows. |
 | First super admin comes from the `SUPER_ADMIN_EMAILS` env var and requires a provider-verified email | No secret setup endpoint and no hardcoded password. |
 | Default theme is dark | Studio-at-night identity. Light theme fully supported. |
+
+## Update — Keys, equipment, notifications, meetings, communications
+
+### Key management (highest priority)
+- **Always visible:** every page shows a key strip in the header: current holder, since when, a status dot and a link to `/keys`. If nobody has recorded the keys it reads "Holder not updated"; the app never guesses a holder. The strip turns amber when the viewer must confirm a handover, and red when the keys are reported missing.
+- **`/keys`** shows a status card with the current holder, since when, who handed over, the previous holder and the last update. It has two actions:
+  - **I have the keys** (with a confirm step).
+  - **Transfer keys:** search for a member, add an optional note, review, then confirm.
+  - Below them is a parcel-tracking-style timeline: newest first, grouped by day, with a "current status" step at the top and paging to older entries.
+- **Who recorded it:** every movement stores the previous holder, new holder, the person who recorded it (always the signed-in user), the time, an optional note, and a confirmation state. Confirmation states are self-reported, awaiting, confirmed, disputed, superseded, or recorded by an admin.
+- **Recipient confirmation:** when someone records a handover to another member, the recipient must confirm it or dispute it with a reason. Disputes alert everyone who can manage keys.
+- **`/admin/keys`:** correct the holder, record an offline handover, mark keys missing or recovered, and add notes. It also lists unconfirmed handovers and disputes (with resolve), exports CSV, and can add more key sets (`club_keys` supports any number; one is primary).
+- **History is permanent:** a database trigger blocks any UPDATE or DELETE on `key_movements`. Corrections are new rows that point at the record they correct.
+
+### Equipment status & repairs
+- **Status board:** each item shows one of four statuses: GREEN working, RED damaged/do not use, YELLOW under repair, GREY not verified. Each item has a detail page with photos, the open issue, a repair timeline, previous problems and status history.
+- **Report an issue:** any active member can report a problem, including for gear that isn't in the inventory yet. Reports take up to 6 photos; the server checks the file contents, re-encodes them to WebP and strips location data.
+- **Repair flow:** reported → acknowledged → in progress → waiting for parts → repaired → verified → closed. "Repaired" does **not** make an item green; only the separate *verify* step does.
+
+### Notifications
+- **Channels:**
+  - **In-app:** a bell with an unread count.
+  - **Push:** the browser permission prompt is soft and never shown on the first visit.
+  - **Email:** sent through Cloudflare Email Service, falling back to Resend.
+- **Email queue:** emails are queued in the same database transaction as the change that triggers them. A background job sends them after the response (`after()`) and again from cron. Each email has a unique dedupe key, failures are retried with backoff, and the admin email log at `/admin/email-log` lets admins retry failures.
+- **Critical notices** always arrive even if the member muted that kind of notification: keys handed to you, keys missing, disputes, membership actions, urgent announcements and required meetings.
+
+### Meetings
+- **Admin meeting scheduler:** set the audience, agenda and an optional link, then publish. Publishing sends invitations in-app, by email and by push.
+- **RSVP:** Going, Maybe or Not going.
+- **Reminders:** configurable, 24 hours and 1 hour before by default. Rescheduling bumps the meeting version, which voids older reminders.
+- **Calendar:** published meetings appear on the club calendar.
+
+### Communications
+- **`/admin/communications`** is a bulk email composer:
+  - formatting is limited to safe Markdown, with a live preview of the branded email;
+  - recipient groups: active members, all registered members, an academic year, band leaders, specific bands, the core team, or selected members;
+  - an exact recipient count, a test email, scheduling, and a final confirmation with a warning for large sends.
+- **Delivery:** each recipient gets their own copy. Admins see delivery history, can inspect failures, and can retry failed emails only.
+- **Announcements:** can be normal, important or urgent, with start and expiry times, a target audience and optional acknowledgement. Important and urgent ones show as a banner on the dashboard. Alerts are sent exactly once.
+
+### Sign-in
+- **Methods:** Google, an **email one-time code** (Better Auth `emailOTP`), or email and password. Codes are 6 digits, stored hashed, expire after 10 minutes and allow 3 attempts. Passwords are always hashed.
+- **Pre-hijack protection:** if someone registered a password for an email they never verified, that password is discarded the first time the real owner proves the inbox (by Google or by a code).
