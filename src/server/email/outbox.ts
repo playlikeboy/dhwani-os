@@ -58,12 +58,6 @@ export function emailConfigured(): boolean {
 
 export type SendResult = { ok: true; id: string } | { ok: false; error: string; retryable: boolean };
 
-/** Parse `Name <addr@x>` into Cloudflare's {email, name} form. */
-function parseFrom(from: string): string | { email: string; name: string } {
-  const m = from.match(/^\s*"?([^"<]+?)"?\s*<([^>]+)>\s*$/);
-  return m ? { name: m[1]!.trim(), email: m[2]!.trim() } : from.trim();
-}
-
 /** Cloudflare Email Service (Email Sending) REST API. */
 async function sendViaCloudflare(to: string, subject: string, html: string, text: string): Promise<SendResult> {
   try {
@@ -74,7 +68,8 @@ async function sendViaCloudflare(to: string, subject: string, html: string, text
         headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_EMAIL_API_TOKEN}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           to,
-          from: parseFrom(process.env.EMAIL_FROM!),
+          // Cloudflare accepts "Name <addr>" as a plain string (object form is rejected).
+          from: process.env.EMAIL_FROM!,
           subject,
           html,
           text,
