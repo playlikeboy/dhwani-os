@@ -2,6 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { deliverPending } from "@/server/deliver";
+import { runAnnouncementFanout } from "@/server/services/announcements";
+import { runScheduledCampaigns } from "@/server/services/campaigns";
 import { finalizePastBookings } from "@/server/services/bookings";
 import { sendBookingReminders } from "@/server/services/notifications";
 
@@ -36,6 +38,18 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("[cron] reminders failed", e);
     out.reminders = { error: true };
+  }
+  const now = new Date();
+  for (const [name, job] of [
+    ["announcements", () => runAnnouncementFanout(db, now)],
+    ["campaigns", () => runScheduledCampaigns(db, now)],
+  ] as const) {
+    try {
+      out[name] = await job();
+    } catch (e) {
+      console.error(`[cron] ${name} failed`, e);
+      out[name] = { error: true };
+    }
   }
   out.delivery = await deliverPending(db);
   return NextResponse.json({ ok: true, ranAt: new Date().toISOString(), ...out });

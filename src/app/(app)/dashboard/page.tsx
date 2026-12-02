@@ -20,6 +20,7 @@ import { listEvents } from "@/server/services/events";
 import { requireMember } from "@/server/session";
 import { getKeyStatus, pendingConfirmationsFor } from "@/server/services/keys";
 import { KeyStatusCard } from "@/components/keys/key-status-card";
+import { ImportantAnnouncementBanner } from "@/components/announcements/important-banner";
 import { PendingConfirmationCard } from "@/components/keys/key-actions";
 
 export const metadata: Metadata = { title: "Home" };
@@ -47,6 +48,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6 md:space-y-8">
+      <ImportantAnnouncementBanner actor={actor} />
       {/* Hero */}
       <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <div className="flex flex-col justify-between gap-6">

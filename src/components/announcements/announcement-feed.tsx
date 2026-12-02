@@ -28,7 +28,11 @@ export function AnnouncementFeed({ items, className, limit = 5 }: { items: Annou
               key={a.id}
               className={cn(
                 "relative rounded-2xl p-4",
-                a.priority === "important" ? "bg-coral/10 ring-1 ring-coral/30" : "bg-surface-2",
+                a.priority === "urgent"
+                  ? "bg-coral/10 ring-1 ring-coral/30"
+                  : a.priority === "important"
+                    ? "bg-amber/10 ring-1 ring-amber/30"
+                    : "bg-surface-2",
               )}
             >
               <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
@@ -37,9 +41,9 @@ export function AnnouncementFeed({ items, className, limit = 5 }: { items: Annou
                     <Pin className="size-3" /> Pinned
                   </Badge>
                 ) : null}
-                {a.priority === "important" ? (
-                  <Badge tone="coral">
-                    <Megaphone className="size-3" /> Important
+                {a.priority !== "normal" ? (
+                  <Badge tone={a.priority === "urgent" ? "coral" : "amber"}>
+                    <Megaphone className="size-3" /> {a.priority === "urgent" ? "Urgent" : "Important"}
                   </Badge>
                 ) : null}
                 {a.scope === "band" && a.bandName ? (

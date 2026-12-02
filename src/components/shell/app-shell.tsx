@@ -152,7 +152,7 @@ function UserMenu({ user, compact }: { user: ShellUser; compact?: boolean }) {
 
 export function AppShell({ user, mode, children }: { user: ShellUser; mode: "member" | "admin"; children: React.ReactNode }) {
   const pathname = usePathname();
-  const nav = mode === "admin" ? ADMIN_NAV.filter((i) => !i.permission || user.permissions.includes(i.permission)) : MEMBER_NAV;
+  const nav = mode === "admin" ? ADMIN_NAV.filter((i) => (i.anyOf ? i.anyOf.some((p) => user.permissions.includes(p)) : !i.permission || user.permissions.includes(i.permission))) : MEMBER_NAV;
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[16.5rem_1fr]">
       {/* Desktop sidebar */}

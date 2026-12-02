@@ -19,6 +19,10 @@ import { cn } from "@/lib/utils";
 import { useAction } from "@/components/events/use-action";
 import { AvailabilityMeter } from "./availability-meter";
 import { GearArt } from "./gear-art";
+import { ItemPhotoButton } from "./item-photo";
+import { SetStatusButton } from "./repair-controls";
+import type { GearStatus } from "./status";
+import { StatusPill } from "./status-light";
 import {
   CONDITIONS,
   CONDITION_LABEL,
@@ -42,6 +46,7 @@ export type AdminItem = {
   storageLocation: string | null;
   notes: string | null;
   isActive: boolean;
+  status: GearStatus;
   maintenance: Array<{ id: string; description: string; conditionAfter: Condition | null; performedAt: string; recordedByName: string }>;
 };
 export type AdminRequest = {
@@ -282,7 +287,9 @@ export function AdminInventory({ items, requests }: { items: AdminItem[]; reques
   const [maint, setMaint] = React.useState<AdminItem | null>(null);
   const [showRetired, setShowRetired] = React.useState(false);
   const shown = items.filter((i) => showRetired || i.isActive);
-  const attention = items.filter((i) => i.isActive && (i.condition === "needs_repair" || i.condition === "out_of_service")).length;
+  const attention = items.filter(
+    (i) => i.isActive && (i.status === "damaged" || i.status === "under_repair" || i.condition === "needs_repair" || i.condition === "out_of_service"),
+  ).length;
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
       <div>
@@ -311,8 +318,13 @@ export function AdminInventory({ items, requests }: { items: AdminItem[]; reques
             {shown.map((i) => (
               <li key={i.id} className={cn("card flex flex-col gap-3 p-4", !i.isActive && "opacity-60")}>
                 <div className="flex items-start gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-lime-text">
-                    <GearArt category={i.category} className="size-6" />
+                  <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-2 text-lime-text">
+                    {i.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={i.imageUrl} alt="" className="size-full object-cover" loading="lazy" />
+                    ) : (
+                      <GearArt category={i.category} className="size-6" />
+                    )}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{i.name}</p>
@@ -324,8 +336,11 @@ export function AdminInventory({ items, requests }: { items: AdminItem[]; reques
                   </div>
                   {i.isActive ? <Badge tone={CONDITION_TONE[i.condition]}>{CONDITION_LABEL[i.condition]}</Badge> : <Badge>Retired</Badge>}
                 </div>
+                {i.isActive ? <StatusPill status={i.status} className="self-start" /> : null}
                 <AvailabilityMeter available={i.available} total={i.quantity} />
                 <div className="flex flex-wrap gap-1">
+                  <ItemPhotoButton equipmentId={i.id} hasPhoto={Boolean(i.imageUrl?.startsWith("/api/uploads/"))} />
+                  {i.isActive ? <SetStatusButton equipmentId={i.id} current={i.status} /> : null}
                   <Button variant="ghost" size="sm" onClick={() => setEditing(i)}>
                     <Pencil /> Edit
                   </Button>

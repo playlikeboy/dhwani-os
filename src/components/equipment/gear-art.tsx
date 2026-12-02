@@ -1,5 +1,5 @@
 import { DrumIcon, GuitarIcon, HeadphonesIcon, KeysIcon, MicIcon, SlidersIcon } from "@/components/music/art";
-import { Cable, Speaker, Usb } from "lucide-react";
+import { Cable, Plug, Speaker, Usb } from "lucide-react";
 
 /** Instrument art for an equipment category (animated on hover via CSS group). */
 export function GearArt({ category, className }: { category: string; className?: string }) {
@@ -19,7 +19,11 @@ export function GearArt({ category, className }: { category: string; className?:
     case "amplifier":
       return <Speaker className={className} />;
     case "cable":
+    case "instrument_cable":
       return <Cable className={className} />;
+    case "adapter":
+    case "connector":
+      return <Plug className={className} />;
     case "stand":
       return <SlidersIcon className={className} />;
     default:

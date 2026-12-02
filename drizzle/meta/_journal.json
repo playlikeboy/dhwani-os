@@ -43,6 +43,13 @@
       "when": 1796190043960,
       "tag": "0005_email_pref_default",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796190731111,
+      "tag": "0006_announcements_backfill",
+      "breakpoints": true
     }
   ]
 }
