@@ -73,7 +73,7 @@ async function personMap(db: Executor, ids: Array<string | null | undefined>): P
   const unique = [...new Set(ids.filter((x): x is string => Boolean(x)))];
   if (unique.length === 0) return new Map();
   const rows = await db
-    .select({ id: users.id, name: users.name, image: users.image, displayName: userProfiles.displayName })
+    .select({ id: users.id, name: users.name, image: sql<string | null>`coalesce(${userProfiles.avatarUrl}, ${users.image})`, displayName: userProfiles.displayName })
     .from(users)
     .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
     .where(inArray(users.id, unique));
@@ -781,4 +781,58 @@ async function notifyAllMembers(
     exceptUserId: n.exceptUserId,
     email: n.email,
   });
+}
+
+/** Lightweight data for the always-visible header chip. */
+export type KeyChip = {
+  keyId: string;
+  keyName: string;
+  status: "with_member" | "unknown" | "missing";
+  holder: KeyPerson | null;
+  holderSince: string | null;
+  lastMoveAt: string | null;
+  latestConfirmation: ConfirmationState | null;
+  /** Handovers to the viewer that still need their confirmation. */
+  awaitingMine: number;
+  isMine: boolean;
+};
+
+export async function keyChipFor(db: Executor, userId: string): Promise<KeyChip | null> {
+  const keyId = await getPrimaryKeyId(db);
+  if (!keyId) return null;
+  const [k] = await db.select().from(clubKeys).where(eq(clubKeys.id, keyId));
+  if (!k) return null;
+  const [holder, latest, mine] = await Promise.all([
+    k.currentHolderId ? personMap(db, [k.currentHolderId]).then((m) => m.get(k.currentHolderId!) ?? null) : null,
+    k.lastMovementId
+      ? db
+          .select({ at: keyMovements.occurredAt, type: keyMovements.type, rec: keyMovements.recordedBy, to: keyMovements.toUserId, state: conf.state })
+          .from(keyMovements)
+          .leftJoin(conf, eq(conf.movementId, keyMovements.id))
+          .where(eq(keyMovements.id, k.lastMovementId))
+          .then((r) => r[0] ?? null)
+      : null,
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(conf)
+      .where(and(eq(conf.recipientId, userId), eq(conf.state, "awaiting")))
+      .then((r) => r[0]?.n ?? 0),
+  ]);
+  let latestConfirmation: ConfirmationState | null = null;
+  if (latest) {
+    if (latest.state) latestConfirmation = latest.state;
+    else if (latest.type === "self_assigned" || (latest.to && latest.to === latest.rec)) latestConfirmation = "self_reported";
+    else latestConfirmation = "admin_recorded";
+  }
+  return {
+    keyId: k.id,
+    keyName: k.name,
+    status: k.status,
+    holder,
+    holderSince: k.holderSince?.toISOString() ?? null,
+    lastMoveAt: latest?.at.toISOString() ?? null,
+    latestConfirmation,
+    awaitingMine: mine,
+    isMine: k.currentHolderId === userId,
+  };
 }

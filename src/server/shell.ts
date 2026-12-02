@@ -6,10 +6,11 @@ import { ROLE_LABEL } from "@/lib/permissions";
 import { ROLE_LABELS, type MusicalRole } from "@/lib/constants";
 import { batchBadge } from "@/lib/utils";
 import type { Actor } from "./actor";
+import { keyChipFor } from "./services/keys";
 import type { ShellUser } from "@/components/shell/app-shell";
 
 export async function shellUserFor(actor: Actor): Promise<ShellUser> {
-  const [[unread], [profile]] = await Promise.all([
+  const [[unread], [profile], keys] = await Promise.all([
     db
       .select({ n: count() })
       .from(notifications)
@@ -18,6 +19,7 @@ export async function shellUserFor(actor: Actor): Promise<ShellUser> {
       .select({ entryYear: userProfiles.entryYear, primaryRole: userProfiles.primaryRole })
       .from(userProfiles)
       .where(eq(userProfiles.userId, actor.userId)),
+    actor.state === "active" ? keyChipFor(db, actor.userId).catch(() => null) : Promise.resolve(null),
   ]);
   return {
     name: actor.displayName,
@@ -32,5 +34,6 @@ export async function shellUserFor(actor: Actor): Promise<ShellUser> {
     isAdmin: actor.isAdmin,
     permissions: [...actor.permissions],
     unread: unread?.n ?? 0,
+    keys,
   };
 }

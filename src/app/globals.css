@@ -107,6 +107,14 @@
   --animate-bob: bob 2.2s ease-in-out infinite;
 }
 
+@keyframes keyswing {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+@keyframes trackfill {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
 @keyframes eq {
   0%, 100% { transform: scaleY(0.25); }
   50% { transform: scaleY(1); }

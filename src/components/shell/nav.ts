@@ -18,6 +18,7 @@ import {
   Users,
   DoorOpen,
   Trophy,
+  KeyRound,
   type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
@@ -26,6 +27,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; permissio
 
 export const MEMBER_NAV: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: Home },
+  { href: "/keys", label: "Keys", icon: KeyRound },
   { href: "/calendar", label: "Room calendar", icon: CalendarDays },
   { href: "/bookings", label: "My bookings", icon: ClipboardList, match: ["/bookings"] },
   { href: "/bands", label: "Bands", icon: Guitar },
@@ -47,6 +49,7 @@ export const MOBILE_NAV: NavItem[] = [
 
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Overview", icon: BarChart3 },
+  { href: "/admin/keys", label: "Keys", icon: KeyRound, permission: "keys.manage" },
   { href: "/admin/members", label: "Members", icon: Users, permission: "members.view" },
   { href: "/admin/bands", label: "Bands", icon: Guitar, permission: "bands.manage" },
   { href: "/admin/bookings", label: "Bookings", icon: ClipboardList, permission: "bookings.manage" },

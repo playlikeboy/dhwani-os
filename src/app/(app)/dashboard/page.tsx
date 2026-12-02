@@ -18,6 +18,9 @@ import { listMyBandInbox, listMyBands } from "@/server/services/bands";
 import { getRoomStatusNow, listMyBookings } from "@/server/services/bookings";
 import { listEvents } from "@/server/services/events";
 import { requireMember } from "@/server/session";
+import { getKeyStatus, pendingConfirmationsFor } from "@/server/services/keys";
+import { KeyStatusCard } from "@/components/keys/key-status-card";
+import { PendingConfirmationCard } from "@/components/keys/key-actions";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -25,7 +28,7 @@ const STATUS_TONE = { pending: "amber", confirmed: "lime" } as const;
 
 export default async function DashboardPage() {
   const actor = await requireMember();
-  const [stats, activity, upcoming, myBands, inbox, rooms, announcements, events] = await Promise.all([
+  const [stats, activity, upcoming, myBands, inbox, rooms, announcements, events, keyStatus, keyPending] = await Promise.all([
     getMemberStats(db, actor.userId),
     getMemberActivity(db, actor.userId, { range: "6m" }),
     listMyBookings(db, actor.userId, { scope: "upcoming", limit: 6 }),
@@ -34,6 +37,8 @@ export default async function DashboardPage() {
     getRoomStatusNow(db),
     listAnnouncements(db, actor, { limit: 4 }),
     listEvents(db, actor, { scope: "upcoming" }),
+    getKeyStatus(db),
+    pendingConfirmationsFor(db, actor.userId),
   ]);
   const next = upcoming[0];
   const room = rooms[0];
@@ -119,6 +124,16 @@ export default async function DashboardPage() {
           )}
         </div>
       </section>
+
+      {/* Keys — who has the music room keys right now */}
+      {keyPending.length > 0 || keyStatus ? (
+        <section className="space-y-3" aria-label="Music room keys">
+          {keyPending.map((p) => (
+            <PendingConfirmationCard key={p.movementId} p={p} />
+          ))}
+          {keyStatus ? <KeyStatusCard status={keyStatus} me={actor.userId} variant="compact" /> : null}
+        </section>
+      ) : null}
 
       {/* Stats */}
       <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

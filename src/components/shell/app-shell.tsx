@@ -15,6 +15,8 @@ import { signOut } from "@/lib/auth-client";
 import { setSoundEnabled, soundEnabled } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 import type { Permission } from "@/lib/permissions";
+import type { KeyChip } from "@/server/services/keys";
+import { KeyStrip } from "@/components/keys/key-strip";
 
 export type ShellUser = {
   name: string;
@@ -24,6 +26,7 @@ export type ShellUser = {
   isAdmin: boolean;
   permissions: Permission[];
   unread: number;
+  keys: KeyChip | null;
 };
 
 function useSound() {
@@ -240,6 +243,7 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
               <UserMenu user={user} compact />
             </div>
           </div>
+          {user.keys ? <KeyStrip chip={user.keys} className="mx-3 mb-2" /> : null}
           {mode === "admin" ? (
             <nav className="flex gap-1 overflow-x-auto px-3 pb-2 scrollbar-none" aria-label="Admin">
               {nav.map((item) => {
@@ -261,6 +265,13 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
           ) : null}
         </header>
 
+        {user.keys ? (
+          <div className="sticky top-0 z-30 hidden border-b border-line/60 bg-bg/80 px-10 py-2.5 backdrop-blur-xl md:block">
+            <div className="mx-auto flex max-w-6xl items-center justify-end">
+              <KeyStrip chip={user.keys} />
+            </div>
+          </div>
+        ) : null}
         <main
           id="main"
           className={cn(
