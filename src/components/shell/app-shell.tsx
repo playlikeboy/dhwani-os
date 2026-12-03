@@ -341,7 +341,7 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
       {mode === "member" ? (
         <nav
           aria-label="Primary"
-          className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-bg/85 backdrop-blur-xl md:hidden"
+          className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg md:hidden"
         >
           <ul className="mx-auto grid h-16 max-w-md grid-cols-5">
             {MOBILE_NAV.map((item) => {
@@ -356,28 +356,28 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
                     className="relative flex flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-medium"
                     data-sound={isBook ? "strum" : undefined}
                   >
-                    {isBook ? (
-                      <span
+                    <span
+                      className={cn(
+                        "relative flex h-7 w-12 items-center justify-center rounded-full",
+                        // Book is the primary action: same footprint as the other tabs, filled instead of raised.
+                        isBook && "bg-lime text-lime-ink",
+                      )}
+                    >
+                      {active && !isBook ? (
+                        <motion.span
+                          layoutId="mobile-pill"
+                          className="absolute inset-0 rounded-full bg-lime/20"
+                          transition={{ type: "spring", stiffness: 520, damping: 34 }}
+                        />
+                      ) : null}
+                      <Icon
                         className={cn(
-                          "-mt-7 flex size-14 items-center justify-center rounded-2xl bg-lime text-lime-ink shadow-[0_4px_12px_rgb(0_0_0/0.35)] transition-transform active:scale-90",
-                          active && "ring-4 ring-lime/25",
+                          "relative size-[21px] transition-colors",
+                          isBook ? "text-lime-ink" : active ? "text-lime-text" : "text-ink-3",
                         )}
-                      >
-                        <Icon className="size-6" />
-                      </span>
-                    ) : (
-                      <span className="relative flex h-7 w-12 items-center justify-center">
-                        {active ? (
-                          <motion.span
-                            layoutId="mobile-pill"
-                            className="absolute inset-0 rounded-full bg-lime/20"
-                            transition={{ type: "spring", stiffness: 520, damping: 34 }}
-                          />
-                        ) : null}
-                        <Icon className={cn("relative size-[21px] transition-colors", active ? "text-lime-text" : "text-ink-3")} />
-                      </span>
-                    )}
-                    <span className={cn(active ? "text-ink" : "text-ink-3", isBook && "-mt-0.5")}>{item.label}</span>
+                      />
+                    </span>
+                    <span className={active ? "text-ink" : "text-ink-3"}>{item.label}</span>
                   </Link>
                 </li>
               );

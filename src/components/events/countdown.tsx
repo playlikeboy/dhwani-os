@@ -6,12 +6,12 @@ function parts(ms: number) {
   return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
 }
 
-/** Live countdown — flips digits every second. Shows "Live now" during the event. */
+/** Time until the event, one line. Shows "Live now" during the event. */
 export function Countdown({ startsAt, endsAt, className }: { startsAt: string; endsAt: string; className?: string }) {
   const [now, setNow] = React.useState<number | null>(null);
   React.useEffect(() => {
     setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const t = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(t);
   }, []);
   const start = new Date(startsAt).getTime();
@@ -19,34 +19,28 @@ export function Countdown({ startsAt, endsAt, className }: { startsAt: string; e
   if (now !== null && now >= start && now < end) {
     return (
       <span className={className}>
-        <span className="inline-flex items-center gap-2 rounded-full bg-coral px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-coral-ink">
+        <span className="inline-flex items-center gap-2 rounded-full bg-coral px-3 py-1 text-xs font-semibold text-coral-ink">
           <span className="size-2 animate-pulse rounded-full bg-current" /> Live now
         </span>
       </span>
     );
   }
-  const p = parts(now === null ? start - start : start - now);
-  const cells: Array<[number, string]> = [
-    [p.d, "days"],
-    [p.h, "hrs"],
-    [p.m, "min"],
-    [p.s, "sec"],
-  ];
+  if (now !== null && now >= end) return <span className={className}>Ended</span>;
+  const p = parts(now === null ? 0 : start - now);
+  // One line, minute resolution: a rehearsal reminder, not a launch clock.
+  const text =
+    now === null
+      ? "\u00a0"
+      : p.d > 1
+        ? `Starts in ${p.d} days`
+        : p.d === 1
+          ? `Starts in 1 day ${p.h}h`
+          : p.h > 0
+            ? `Starts in ${p.h}h ${p.m}m`
+            : `Starts in ${Math.max(1, p.m)} min`;
   return (
-    <div className={className} aria-label="Time until the event" role="timer" aria-live="off">
-      <div className="flex gap-2">
-        {cells.map(([v, l]) => (
-          <div key={l} className="flex min-w-14 flex-col items-center rounded-xl bg-black/30 px-2 py-2 backdrop-blur">
-            <span
-              key={now === null ? "x" : v}
-              className="font-display text-2xl font-bold tabular-nums leading-none text-white animate-[rise_.35s_cubic-bezier(.16,1,.3,1)]"
-            >
-              {now === null ? "--" : String(v).padStart(2, "0")}
-            </span>
-            <span className="mt-1 font-mono text-[9px] uppercase tracking-widest text-white/60">{l}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <p className={className} role="timer" aria-live="off">
+      <span className="text-sm font-medium tabular-nums text-white/85">{text}</span>
+    </p>
   );
 }

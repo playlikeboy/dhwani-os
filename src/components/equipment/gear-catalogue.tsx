@@ -211,7 +211,6 @@ export function GearCatalogue({
                   bad && "ring-1 ring-danger/40",
                 )}
               >
-                <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", meta.dot)} />
                 <Link href={`/equipment/${item.id}`} className="flex items-start gap-3 after:absolute after:inset-0 after:content-['']" aria-label={`${item.name} — ${meta.label}`}>
                   <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface-2 text-lime-text">
                     {item.imageUrl ? (

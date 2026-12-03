@@ -29,7 +29,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
       <PageHeader eyebrow="Community health" title="Moderation" description="Active restrictions and the full moderation history." />
 
       <Card>
-        <CardHeader eyebrow={`${active.length} active`} title="In effect right now" />
+        <CardHeader title={`In effect right now · ${active.length}`} />
         <div className="p-4">
           {active.length === 0 ? (
             <EmptyState art={<ShieldCheck className="size-10" />} title="All clear" description="No active suspensions or room bans." />

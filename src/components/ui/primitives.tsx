@@ -21,7 +21,8 @@ export function CardHeader({
   return (
     <div className={cn("flex items-end justify-between gap-3 px-5 pt-5", className)}>
       <div className="min-w-0">
-        {eyebrow ? <p className="label-mono mb-1">{eyebrow}</p> : null}
+        {/* Text eyebrows are not rendered: the heading carries the section. Elements (e.g. a status badge) still show. */}
+        {React.isValidElement(eyebrow) ? <div className="mb-1">{eyebrow}</div> : null}
         <h2 className="truncate text-lg font-semibold leading-tight">{title}</h2>
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
@@ -176,7 +177,7 @@ export function PageHeader({
   return (
     <header className={cn("mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between md:mb-8", className)}>
       <div className="min-w-0 animate-rise">
-        {eyebrow ? <p className="label-mono mb-2">{eyebrow}</p> : null}
+        {React.isValidElement(eyebrow) ? <div className="mb-2">{eyebrow}</div> : null}
         <h1 className="text-[2rem] font-semibold leading-[1.05] sm:text-4xl md:text-5xl">{title}</h1>
         {description ? <p className="mt-2 max-w-xl text-[15px] text-ink-2">{description}</p> : null}
       </div>

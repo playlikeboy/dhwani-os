@@ -8,7 +8,7 @@ import { getEvent, type EventDetail } from "@/server/services/events";
 import { requireMember } from "@/server/session";
 import { Badge, Card } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { Vinyl, Equalizer } from "@/components/music/art";
+import { Equalizer } from "@/components/music/art";
 import { DateBlock } from "@/components/events/date-block";
 import { Countdown } from "@/components/events/countdown";
 import { CapacityBar } from "@/components/events/capacity-bar";
@@ -54,12 +54,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           background: `radial-gradient(130% 100% at 0% 0%, ${ev.accentColor} 0%, color-mix(in oklab, ${ev.accentColor} 30%, #0b0b0a) 50%, #0b0b0a 100%)`,
         }}
       >
-        <Vinyl className="pointer-events-none absolute -bottom-24 -right-24 -z-10 w-80 opacity-50" label={ev.accentColor} />
         <div className="flex items-start gap-4 sm:gap-6">
           <DateBlock date={ev.startsAt} accent="rgba(255,255,255,0.92)" size="lg" className="hidden sm:flex" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-white/80">
+              <span className="flex items-center gap-2 text-sm font-medium text-white/80">
                 <Equalizer bars={3} className="h-3" playing={!ev.isOver} /> {EVENT_TYPE_LABELS[ev.type]}
               </span>
               {ev.status !== "published" ? (

@@ -225,14 +225,14 @@ export function TimeGrid({
           className="sticky top-0 z-30 grid border-b border-line bg-surface/95 backdrop-blur"
           style={{ gridTemplateColumns: `3.25rem repeat(${cols}, minmax(0, 1fr))` }}
         >
-          <div className="label-mono flex items-end justify-center pb-2 !text-[9px]">IST</div>
+          <div className="flex items-end justify-center pb-2 text-[10px] font-medium text-ink-3">IST</div>
           {dates.map((d) => {
             const isToday = d === today;
             const wd = weekdayOf(d);
             const dayOv = overridesForDate(d, overrides);
             return (
               <div key={d} className={cn("flex flex-col items-center gap-0.5 py-2", cols > 1 && "border-l border-line")}>
-                <span className={cn("text-[11px] font-medium uppercase tracking-wider", isToday ? "text-lime-text" : "text-ink-3")}>
+                <span className={cn("text-[11px] font-medium", isToday ? "text-lime-text" : "text-ink-3")}>
                   {DAY_SHORT[wd]}
                 </span>
                 <span
@@ -256,7 +256,7 @@ export function TimeGrid({
           })}
           {anyEvents ? (
             <>
-              <div className="label-mono flex items-center justify-center border-t border-line !text-[8px]">club</div>
+              <div className="flex items-center justify-center border-t border-line text-[10px] font-medium text-ink-3">Club</div>
               {dates.map((d) => (
                 <div key={d} className={cn("flex min-h-7 flex-col gap-0.5 border-t border-line p-0.5", cols > 1 && "border-l")}>
                   {eventsFor(d).map((ev) => (
@@ -267,7 +267,7 @@ export function TimeGrid({
                       style={{ background: ev.accentColor }}
                       title={`${ev.title} · ${formatTime(ev.startsAt)} · ${ev.venue}`}
                     >
-                      {ev.kind === "meeting" ? "◆" : "★"} {ev.title}
+                      {ev.title}
                     </Link>
                   ))}
                 </div>

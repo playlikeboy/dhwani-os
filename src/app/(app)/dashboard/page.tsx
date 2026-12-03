@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { ContributionGraph } from "@/components/activity/contribution-graph";
 import { Countdown } from "@/components/dashboard/countdown";
 import { Greeting } from "@/components/dashboard/greeting";
-import { Cassette, Equalizer, FloatingNotes, HeadphonesIcon, Vinyl } from "@/components/music/art";
+import { Cassette, Equalizer, FloatingNotes, HeadphonesIcon } from "@/components/music/art";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarStack, Badge, Card, CardHeader, EmptyState, Stat, TextLink } from "@/components/ui/primitives";
 import { EVENT_TYPE_LABELS } from "@/lib/constants";
@@ -93,8 +93,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* Next session card */}
-        <div className="grain relative overflow-hidden rounded-[1.75rem] border border-lime/15 bg-stage bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--lime)_18%,transparent),transparent_60%)] p-5 text-stage-ink shadow-2xl sm:p-6">
-          <Vinyl className="pointer-events-none absolute -right-16 -top-16 w-48 opacity-40" spinning={Boolean(next)} />
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-stage p-5 text-stage-ink sm:p-6">
           {next ? (
             <div className="relative">
               <p className="text-xs font-medium text-stage-ink/60">Next session</p>

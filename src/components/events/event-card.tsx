@@ -17,7 +17,7 @@ export function EventTicket({ event, past, className }: { event: EventSummary; p
   return (
     <article
       className={cn(
-        "group relative flex overflow-hidden rounded-[1.35rem] border border-line bg-surface shadow-[var(--shadow)] transition-transform duration-300 hover:-translate-y-0.5",
+        "group relative flex overflow-hidden rounded-2xl border border-line bg-surface transition-transform duration-300 hover:-translate-y-0.5",
         past && "opacity-80",
         className,
       )}
@@ -28,7 +28,7 @@ export function EventTicket({ event, past, className }: { event: EventSummary; p
         style={{ background: `linear-gradient(160deg, ${event.accentColor}, color-mix(in oklab, ${event.accentColor} 55%, #0b0b0a))` }}
       >
         <DateBlock date={event.startsAt} accent="rgba(255,255,255,0.9)" size="sm" />
-        <span className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-black/70">
+        <span className="text-[11px] font-semibold text-black/75">
           {EVENT_TYPE_EMOJILESS_TAG[event.type]}
         </span>
       </div>

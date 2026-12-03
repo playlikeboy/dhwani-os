@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import type { EventSummary } from "@/server/services/events";
-import { Equalizer, Vinyl } from "@/components/music/art";
 import { formatDayLong, formatTime } from "@/lib/time";
 import { Countdown } from "./countdown";
 import { RsvpButtons } from "./rsvp-buttons";
@@ -12,17 +11,13 @@ export function EventPoster({ event, href = true }: { event: EventSummary; href?
   const canRsvp = event.status === "published" && event.registrationOpen && event.endsAt > new Date();
   return (
     <section
-      className="grain relative isolate overflow-hidden rounded-[1.75rem] p-5 text-white sm:p-8"
+      className="relative isolate overflow-hidden rounded-2xl p-5 text-white sm:p-8"
       style={{
-        background: `radial-gradient(120% 90% at 100% 0%, ${event.accentColor} 0%, color-mix(in oklab, ${event.accentColor} 35%, #0b0b0a) 45%, #0b0b0a 100%)`,
+        background: `linear-gradient(160deg, color-mix(in oklab, ${event.accentColor} 55%, #0b0b0a) 0%, color-mix(in oklab, ${event.accentColor} 18%, #0b0b0a) 100%)`,
       }}
     >
-      <Vinyl className="pointer-events-none absolute -right-20 -top-16 -z-10 w-72 opacity-40 sm:-right-10 sm:w-96" label={event.accentColor} />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-black/60 to-transparent" />
-      <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-white/80">
-        <Equalizer bars={4} className="h-3" /> Next up · {EVENT_TYPE_LABELS[event.type]}
-      </p>
-      <h2 className="mt-4 max-w-2xl font-display text-[2.4rem] font-bold uppercase leading-[0.92] tracking-[-0.04em] sm:text-6xl">
+      <p className="text-sm font-medium text-white/75">Next up · {EVENT_TYPE_LABELS[event.type]}</p>
+      <h2 className="mt-2 max-w-2xl text-balance font-display text-3xl font-semibold leading-[1.05] tracking-[-0.025em] sm:text-5xl">
         {event.title}
       </h2>
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/80">
@@ -34,7 +29,7 @@ export function EventPoster({ event, href = true }: { event: EventSummary; href?
           <MapPin className="size-3.5" /> {event.venue}
         </span>
       </p>
-      <Countdown startsAt={event.startsAt.toISOString()} endsAt={event.endsAt.toISOString()} className="mt-6" />
+      <Countdown startsAt={event.startsAt.toISOString()} endsAt={event.endsAt.toISOString()} className="mt-4" />
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         {canRsvp ? (
           <RsvpButtons eventId={event.id} initial={event.myRsvp} full={event.seatsLeft === 0} className="sm:w-80" />
@@ -42,7 +37,7 @@ export function EventPoster({ event, href = true }: { event: EventSummary; href?
         {href ? (
           <Link
             href={`/events/${event.slug}`}
-            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-white/10 px-5 text-sm font-semibold backdrop-blur transition hover:bg-white/20"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-white/12 px-5 text-sm font-semibold transition hover:bg-white/20"
           >
             Lineup & details <ArrowUpRight className="size-4" />
           </Link>

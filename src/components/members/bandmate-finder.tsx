@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/form";
 import { EmptyState } from "@/components/ui/primitives";
-import { FloatingNotes, RoleIcon } from "@/components/music/art";
+import { RoleIcon } from "@/components/music/art";
 import { GENRES, MUSICAL_ROLES, ROLE_LABELS, type MusicalRole } from "@/lib/constants";
 import { play } from "@/lib/sound";
 import { findBandmatesAction } from "@/server/actions/members";
@@ -41,19 +41,17 @@ export function BandmateFinder({ ledBands }: { ledBands: LedBand[] }) {
   };
 
   return (
-    <section className="grain relative overflow-hidden rounded-[1.75rem] border border-line bg-ink p-5 text-bg sm:p-7" aria-labelledby="bandmates-title"> 
-      <FloatingNotes className="pointer-events-none absolute right-4 top-4 w-36 text-lime/40" />
-      <p className="label-mono !text-lime/80">Find your bandmates</p>
-      <h2 id="bandmates-title" className="mt-2 max-w-md text-3xl font-semibold leading-tight sm:text-4xl">
+    <section className="card relative overflow-hidden p-5 sm:p-7" aria-labelledby="bandmates-title">
+      <h2 id="bandmates-title" className="max-w-md text-2xl font-semibold leading-tight sm:text-3xl">
         Need a drummer who loves blues?
       </h2>
-      <p className="mt-2 max-w-lg text-sm text-bg/60">
+      <p className="mt-2 max-w-lg text-sm text-ink-2">
         Pick the roles your band is missing and the sound you’re going for. We match on instruments, genres and who’s been
         showing up to practice — nothing else.
       </p>
       <div className="relative mt-6 space-y-4">
         <div>
-          <p className="mb-2 text-sm font-medium text-bg/80">Roles you need</p>
+          <p className="mb-2 text-sm font-medium text-ink">Roles you need</p>
           <div className="flex flex-wrap gap-2">
             {MUSICAL_ROLES.filter((r) => r !== "other").map((r) => {
               const on = roles.includes(r);
@@ -65,7 +63,7 @@ export function BandmateFinder({ ledBands }: { ledBands: LedBand[] }) {
                   onClick={() => setRoles(on ? roles.filter((x) => x !== r) : roles.length < 6 ? [...roles, r] : roles)}
                   className={
                     "inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-all active:scale-95 " +
-                    (on ? "border-transparent bg-lime text-lime-ink" : "border-bg/20 text-bg/75 hover:border-bg/40 hover:text-bg")
+                    (on ? "border-transparent bg-lime text-lime-ink" : "border-line text-ink-2 hover:border-line-strong hover:text-ink")
                   }
                 >
                   <RoleIcon role={r} className="size-4" animate={on} />
@@ -75,8 +73,8 @@ export function BandmateFinder({ ledBands }: { ledBands: LedBand[] }) {
             })}
           </div>
         </div>
-        <div className="[&_button[aria-pressed=false]]:border-bg/20 [&_button[aria-pressed=false]]:bg-transparent [&_button[aria-pressed=false]]:text-bg/70">
-          <p className="mb-2 text-sm font-medium text-bg/80">Sound (optional)</p>
+        <div className="[&_button[aria-pressed=false]]:border-line [&_button[aria-pressed=false]]:bg-transparent [&_button[aria-pressed=false]]:text-ink-2">
+          <p className="mb-2 text-sm font-medium text-ink">Sound (optional)</p>
           <ChipGroup aria-label="Genres" options={GENRES.slice(0, 14)} value={genres} onChange={setGenres} max={6} />
         </div>
         <Button size="lg" onClick={search} loading={busy} data-sound="strum">
@@ -90,7 +88,7 @@ export function BandmateFinder({ ledBands }: { ledBands: LedBand[] }) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="relative mt-7 rounded-3xl bg-bg p-3 text-ink sm:p-4"
+            className="relative mt-7 rounded-2xl bg-surface-2 p-3 text-ink sm:p-4"
           >
             {result.items.length === 0 ? (
               <EmptyState

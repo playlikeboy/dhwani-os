@@ -42,7 +42,6 @@ export function PendingMemberCard({ m }: { m: PendingMember }) {
           exit={{ opacity: 0, x: 80, scale: 0.95, transition: { duration: 0.25 } }}
           className="card relative overflow-hidden p-5"
         >
-          <span className="absolute inset-y-0 left-0 w-1 bg-amber" aria-hidden />
           <div className="flex items-start gap-4">
             <Avatar name={m.name} src={m.image} size="lg" />
             <div className="min-w-0 flex-1">

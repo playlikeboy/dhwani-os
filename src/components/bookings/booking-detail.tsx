@@ -276,7 +276,7 @@ export function BookingDetailView({ b, initialCode }: { b: BookingDetailData; in
                 </Link>
               </p>
             ) : null}
-            {b.purpose ? <p className="flex items-center gap-2">♪ {b.purpose}</p> : null}
+            {b.purpose ? <p>{b.purpose}</p> : null}
           </div>
           {!terminal && b.startsAt > now ? (
             <p className="relative mt-4 font-display text-lg font-semibold text-lime-text">Starts {relativeTime(b.startsAt, now)}</p>

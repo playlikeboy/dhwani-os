@@ -33,18 +33,17 @@ export function MeetingCard({ m, href, admin }: { m: MeetingCardData; href: stri
         cancelled && "opacity-70",
       )}
     >
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: accent }} />
       <DateBlock date={start} accent={accent} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">
           <span className={cn("truncate font-semibold", cancelled && "line-through")}>{m.title}</span>
           {m.required && !cancelled ? (
-            <Badge tone="coral" className="gap-1 px-2 text-[10px] uppercase tracking-wide">
+            <Badge tone="coral" className="gap-1 px-2 text-[11px] capitalize">
               <ShieldAlert className="size-3" /> Required
             </Badge>
           ) : null}
           {admin || m.status !== "scheduled" ? (
-            <Badge tone={MEETING_STATUS_TONE[m.status]} className="px-2 text-[10px] uppercase tracking-wide">
+            <Badge tone={MEETING_STATUS_TONE[m.status]} className="px-2 text-[11px] capitalize">
               {m.status}
             </Badge>
           ) : null}
@@ -65,7 +64,7 @@ export function MeetingCard({ m, href, admin }: { m: MeetingCardData; href: stri
       {!admin && m.myRsvp ? (
         <span
           className={cn(
-            "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase",
+            "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold",
             m.myRsvp === "going" ? "bg-lime text-lime-ink" : m.myRsvp === "maybe" ? "bg-amber/20 text-amber" : "bg-surface-2 text-ink-3",
           )}
         >

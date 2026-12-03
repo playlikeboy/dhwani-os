@@ -45,7 +45,6 @@ export function PendingBandCard({ band }: { band: PendingBand }) {
     <AnimatePresence>
       {gone ? null : (
         <motion.article layout exit={{ opacity: 0, x: 80, transition: { duration: 0.25 } }} className="card relative overflow-hidden p-5">
-          <span className="absolute inset-y-0 left-0 w-1" style={{ background: band.accentColor }} aria-hidden />
           <div className="flex items-start gap-4">
             <BandMark name={band.name} accentColor={band.accentColor} logoUrl={band.logoUrl} size={56} />
             <div className="min-w-0 flex-1">

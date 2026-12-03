@@ -32,7 +32,7 @@ export function MonthView({
     <div className="overflow-hidden rounded-[1.25rem] border border-line bg-surface">
       <div className="grid grid-cols-7 border-b border-line">
         {HEAD.map((h) => (
-          <div key={h} className="py-2 text-center text-[11px] font-medium uppercase tracking-wider text-ink-3">
+          <div key={h} className="py-2 text-center text-[11px] font-medium text-ink-3">
             <span className="sm:hidden">{h[0]}</span>
             <span className="hidden sm:inline">{h}</span>
           </div>
@@ -93,7 +93,7 @@ export function MonthView({
                 ))}
                 {evs.slice(0, 1).map((e) => (
                   <span key={e.id} className="truncate rounded px-1 text-[10px] font-semibold text-white" style={{ background: e.accentColor }}>
-                    ★ {e.title}
+                    {e.title}
                   </span>
                 ))}
                 {count > 0 ? <span className="text-[10px] text-ink-3">{count} session{count === 1 ? "" : "s"}</span> : null}

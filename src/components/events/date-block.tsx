@@ -25,13 +25,13 @@ export function DateBlock({
       )}
       style={{ background: accent ?? "var(--lime)", color: "#111" }}
     >
-      <span className={cn("font-mono uppercase tracking-[0.18em]", size === "lg" ? "text-xs" : "text-[9px]")}>
+      <span className={cn("font-sans font-semibold", size === "lg" ? "text-sm" : "text-[10px]")}>
         {fmt(date, { month: "short" })}
       </span>
-      <span className={cn("font-bold tracking-tighter", size === "sm" ? "text-2xl" : size === "md" ? "text-3xl" : "text-6xl")}>
+      <span className={cn("font-bold tracking-[-0.03em]", size === "sm" ? "text-2xl" : size === "md" ? "text-3xl" : "text-6xl")}>
         {fmt(date, { day: "numeric" })}
       </span>
-      <span className={cn("font-mono uppercase tracking-[0.18em] opacity-70", size === "lg" ? "text-xs" : "text-[9px]")}>
+      <span className={cn("font-sans font-medium opacity-70", size === "lg" ? "text-sm" : "text-[10px]")}>
         {fmt(date, { weekday: "short" })}
       </span>
     </div>

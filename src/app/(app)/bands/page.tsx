@@ -6,9 +6,9 @@ import { BandCard } from "@/components/bands/band-card";
 import { BandFilters } from "@/components/bands/filters";
 import { BandInbox } from "@/components/bands/inbox";
 import { MyBandsStrip } from "@/components/bands/my-bands-strip";
-import { DrumIcon, Equalizer, FloatingNotes, GuitarIcon, KeysIcon, MicIcon } from "@/components/music/art";
+import { FloatingNotes } from "@/components/music/art";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/primitives";
+import { EmptyState, PageHeader } from "@/components/ui/primitives";
 import { MUSICAL_ROLES, type MusicalRole } from "@/lib/constants";
 import { BAND_SORTS, type BandSort } from "@/lib/validation/band";
 import { discoverBands, listBandGenres, listMyBandInbox, listMyBands } from "@/server/services/bands";
@@ -35,36 +35,23 @@ export default async function BandsPage({ searchParams }: { searchParams: SP }) 
 
   return (
     <div className="space-y-8">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#262622] bg-[#0f0f0d] px-5 py-7 text-[#f3efe2] sm:px-8 sm:py-9"> 
-        <FloatingNotes className="pointer-events-none absolute right-4 top-4 hidden w-44 text-[#c6f432]/40 sm:block" />
-        <div className="relative max-w-xl">
-          <p className="mb-2 text-xs font-medium text-[#8fa58a]">Society bands</p>
-          <h1 className="font-display text-3xl font-semibold leading-[1.04] tracking-tight sm:text-5xl">
-            Find your band or start one
-          </h1>
-          <p className="mt-3 text-[15px] text-[#b9b5a6]">
-            {bands.length} official {bands.length === 1 ? "band" : "bands"} in the club
-            {recruiting ? ` · ${recruiting} recruiting right now` : ""}.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Button asChild size="lg" data-sound="strum">
+      <PageHeader
+        title="Bands"
+        description={`${bands.length} official ${bands.length === 1 ? "band" : "bands"} in the club${recruiting ? ` · ${recruiting} recruiting right now` : ""}.`}
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/bands?open=1">Who’s recruiting?</Link>
+            </Button>
+            <Button asChild data-sound="strum">
               <Link href="/bands/create">
                 <Plus /> Start a band
               </Link>
             </Button>
-            <Button asChild size="lg" variant="ghost" className="text-[#f3efe2] hover:bg-white/10 hover:text-white">
-              <Link href="/bands?open=1">Who’s recruiting?</Link>
-            </Button>
-          </div>
-        </div>
-        <div className="pointer-events-none absolute bottom-5 right-6 hidden gap-4 text-[#c6f432]/75 md:flex">
-          <GuitarIcon className="size-9" />
-          <DrumIcon className="size-9" />
-          <KeysIcon className="size-9" />
-          <MicIcon className="size-9" />
-        </div>
-      </section>
+          </>
+        }
+        className="mb-0 md:mb-0"
+      />
 
       <BandInbox inbox={inbox} />
 

@@ -5,14 +5,14 @@ export type EventTypeKey = keyof typeof EVENT_TYPE_LABELS;
 export { EVENT_TYPE_LABELS };
 
 export const EVENT_TYPE_EMOJILESS_TAG: Record<EventTypeKey, string> = {
-  performance: "LIVE",
-  festival: "FEST",
-  jam: "JAM",
-  audition: "AUDITION",
-  competition: "COMPETITION",
-  workshop: "WORKSHOP",
-  rehearsal: "REHEARSAL",
-  meeting: "MEETING",
+  performance: "Live",
+  festival: "Fest",
+  jam: "Jam",
+  audition: "Audition",
+  competition: "Contest",
+  workshop: "Workshop",
+  rehearsal: "Rehearsal",
+  meeting: "Meeting",
 };
 
 export const PARTICIPANT_ROLE_LABELS = {
