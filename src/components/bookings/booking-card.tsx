@@ -41,7 +41,7 @@ export function BookingCard({ b, now = new Date() }: { b: BookingCardData; now?:
   const live = b.status === "confirmed" && b.startsAt <= now && b.endsAt > now;
   const minutes = Math.round((b.endsAt.getTime() - b.startsAt.getTime()) / 60000);
   const day = toLocalParts(b.startsAt);
-  const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return (
     <Link
       href={`/bookings/${b.id}`}
@@ -56,7 +56,7 @@ export function BookingCard({ b, now = new Date() }: { b: BookingCardData; now?:
           live ? "bg-lime text-lime-ink" : b.status === "cancelled" || b.status === "declined" ? "bg-surface-2 text-ink-3" : "bg-ink text-bg",
         )}
       >
-        <span className="text-[10px] font-semibold tracking-widest opacity-70">{MON[day.month - 1]}</span>
+        <span className="text-[11px] font-semibold opacity-70">{MON[day.month - 1]}</span>
         <span className="font-display text-2xl font-semibold leading-none tabular-nums">{day.day}</span>
       </div>
       <div className="min-w-0 flex-1">

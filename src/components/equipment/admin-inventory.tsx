@@ -291,7 +291,7 @@ export function AdminInventory({ items, requests }: { items: AdminItem[]; reques
     (i) => i.isActive && (i.status === "damaged" || i.status === "under_repair" || i.condition === "needs_repair" || i.condition === "out_of_service"),
   ).length;
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
       <div>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <Modal
@@ -314,7 +314,7 @@ export function AdminInventory({ items, requests }: { items: AdminItem[]; reques
         {shown.length === 0 ? (
           <EmptyState art={<GearArt category="other" className="size-12" />} title="Inventory is empty" description="Add the club’s instruments and gear." className="card" />
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {shown.map((i) => (
               <li key={i.id} className={cn("card flex flex-col gap-3 p-4", !i.isActive && "opacity-60")}>
                 <div className="flex items-start gap-3">

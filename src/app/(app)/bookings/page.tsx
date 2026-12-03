@@ -84,7 +84,7 @@ export default async function MyBookingsPage({ searchParams }: { searchParams: P
           }
         />
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {rows.map((b, i) => (
             <li key={b.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 10) * 40}ms` }}>
               <BookingCard b={b} now={now} />

@@ -278,7 +278,7 @@
     animation: shimmer 1.6s linear infinite;
   }
   .glow-lime {
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--lime) 40%, transparent), 0 10px 40px -10px color-mix(in oklab, var(--lime) 55%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--lime) 45%, transparent);
   }
   .scrollbar-none {
     scrollbar-width: none;
