@@ -192,7 +192,6 @@ function LineupManager({ eventId, people, started }: { eventId: string; people: 
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <p className="label-mono">Lineup & teams</p>
           <h2 className="text-xl font-semibold">Lineup</h2>
         </div>
         <Modal
@@ -317,7 +316,6 @@ function RegistrationsTable({ eventId, rows, started }: { eventId: string; rows:
     <Card className="p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="label-mono">Guest list</p>
           <h2 className="text-xl font-semibold">Registrations</h2>
         </div>
         <Segmented

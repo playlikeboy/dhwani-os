@@ -61,7 +61,6 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       <Card className="p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="label-mono">Contribution graph</p>
             <h2 className="text-lg font-semibold">
               {a.rangeTotals.activities} activities · {Math.round((a.rangeTotals.practiceMinutes / 60) * 10) / 10}h ·{" "}
               {a.rangeTotals.activeDays} active days
@@ -99,12 +98,10 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <Card className="p-5">
-            <p className="label-mono">Last 12 months</p>
             <h2 className="text-lg font-semibold">Monthly rhythm</h2>
             <MonthlyChart data={a.monthly} />
           </Card>
           <Card className="p-5">
-            <p className="label-mono">Mix</p>
             <h2 className="mb-4 text-lg font-semibold">By type</h2>
             <ul className="space-y-3">
               {byType.map(([type, n]) => (

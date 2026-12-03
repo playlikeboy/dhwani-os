@@ -225,7 +225,6 @@ export function CampaignComposer({
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem] [&>*]:min-w-0">
       <div className="space-y-5">
         <Card className="p-5">
-          <p className="label-mono mb-1">01 · recipients</p>
           <h2 className="mb-4 text-xl font-semibold">Who gets it</h2>
           <ChipGroup
             aria-label="Recipient group"
@@ -267,7 +266,6 @@ export function CampaignComposer({
         </Card>
 
         <Card className="p-5">
-          <p className="label-mono mb-1">02 · message</p>
           <h2 className="mb-4 text-xl font-semibold">Compose</h2>
           <Field label="Subject">
             <Input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150} placeholder="General body meeting this Friday, 6 PM" />

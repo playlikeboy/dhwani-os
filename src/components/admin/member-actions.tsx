@@ -463,7 +463,6 @@ function RoleAndPermissions(p: MemberActionsProps) {
   const locked = !p.canActOn || p.role === "super_admin";
   return (
     <Card className="p-5">
-      <p className="label-mono">Access control</p>
       <h3 className="mt-1 text-lg font-semibold">Role & permissions</h3>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
         <Field label="Club role" className="flex-1" hint={options.length ? undefined : "You can’t change this person’s role."}>

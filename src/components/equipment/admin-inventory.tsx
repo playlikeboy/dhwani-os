@@ -215,7 +215,6 @@ function RequestsQueue({ requests }: { requests: AdminRequest[] }) {
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <p className="label-mono">Requests</p>
           <h2 className="text-xl font-semibold">Requests queue</h2>
         </div>
         <Segmented

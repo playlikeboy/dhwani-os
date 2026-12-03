@@ -245,7 +245,6 @@ export function PendingConfirmationCard({ p }: { p: PendingHandover }) {
           <KeyGlyph className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="label-mono !text-amber">Action needed</p>
           <h3 className="font-display text-lg font-bold leading-tight">Did you receive the {p.keyName.toLowerCase()}?</h3>
           <p className="mt-1 text-sm text-ink-2">
             {p.from && p.from.id === p.recordedBy.id ? (

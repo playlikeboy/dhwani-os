@@ -12,7 +12,6 @@ export function ScoringExplainer({ weights }: { weights: Weights }) {
   ];
   return (
     <section className="card p-5">
-      <p className="label-mono">How scoring works</p>
       <h2 className="mt-1 text-lg font-semibold">Only real music counts</h2>
       <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {items.map((it) => (

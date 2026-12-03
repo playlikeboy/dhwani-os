@@ -50,7 +50,6 @@ export default async function BandsPage({ searchParams }: { searchParams: SP }) 
             </Button>
           </>
         }
-        className="mb-0 md:mb-0"
       />
 
       <BandInbox inbox={inbox} />

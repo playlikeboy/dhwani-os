@@ -81,7 +81,6 @@ function Composer({ canBroadcast }: { canBroadcast: boolean }) {
   };
   return (
     <Card className="p-5">
-      <p className="label-mono mb-1">Broadcast</p>
       <h2 className="mb-4 text-xl font-semibold">New announcement</h2>
       <div className="space-y-4">
         <Field label="Title">

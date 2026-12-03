@@ -229,7 +229,6 @@ export function PermissionMatrix({
     <Card className="overflow-hidden">
       <div className="flex items-start justify-between gap-3 p-5">
         <div>
-          <p className="label-mono">Role matrix</p>
           <h2 className="text-lg font-semibold">What each role can do</h2>
           {!editable ? <p className="mt-1 text-xs text-ink-3">Read-only — only super admins can edit the matrix.</p> : null}
         </div>

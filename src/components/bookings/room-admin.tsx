@@ -112,9 +112,8 @@ function ScheduleEditor({ roomId, windows }: { roomId: string; windows: Win[] })
     <Card className="p-5">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="label-mono">weekly opening hours · IST</p>
           <h2 className="text-xl font-semibold">When members can book</h2>
-          <p className="mt-1 text-sm text-ink-3">Use 24:00 for midnight. Windows that touch midnight join up, so late-night sessions can run into the next morning.</p>
+          <p className="mt-1 text-sm text-ink-3">Times are IST. Use 24:00 for midnight. Windows that touch midnight join up, so late-night sessions can run into the next morning.</p>
         </div>
         <Button onClick={save} loading={busy === "save"} disabled={!dirty || !allValid}>
           <Save /> Save schedule
@@ -214,7 +213,6 @@ function RoomInfo({ room }: { room: { id: string; name: string; description: str
   return (
     <Card className="space-y-4 p-5">
       <div>
-        <p className="label-mono">room</p>
         <h2 className="text-xl font-semibold">Details</h2>
       </div>
       <Field label="Name">
@@ -275,7 +273,6 @@ h1{font-size:44px;margin:0 0 6px}p{font-size:20px;margin:0 0 28px;color:#444}
   };
   return (
     <Card className="p-5">
-      <p className="label-mono">attendance</p>
       <h2 className="text-xl font-semibold">Room check-in QR</h2>
       <p className="mt-1 text-sm text-ink-3">Print and stick this inside the room. Members scan it during their session to confirm attendance.</p>
       <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
@@ -348,7 +345,6 @@ function Blocks({ roomId, blocks }: { roomId: string; blocks: Block[] }) {
   const now = new Date();
   return (
     <Card className="p-5">
-      <p className="label-mono">maintenance</p>
       <h2 className="text-xl font-semibold">Block the room</h2>
       <p className="mt-1 text-sm text-ink-3">Repairs, deep cleaning, club meetings — blocked time can’t be booked.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -497,7 +493,6 @@ function OpenOverridesEditor({ roomId, overrides }: { roomId: string; overrides:
     <Card className="p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="label-mono">Holidays, vacations & special hours</p>
           <h2 className="text-xl font-semibold">Whole-day & event overrides</h2>
           <p className="mt-1 text-sm text-ink-3">
             Lift weekday class-hour limits for holidays, fests, or semester breaks so members can book across the whole day (00:00–24:00 IST).
