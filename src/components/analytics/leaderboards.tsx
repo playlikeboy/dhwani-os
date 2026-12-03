@@ -128,7 +128,7 @@ export function BandLeaderboard({ rows, weights }: { rows: BandRow[]; weights: W
           {rows.map((b, i) => (
             <motion.tr
               key={b.bandId}
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04, duration: 0.35 }}
               className="group border-t border-line"
@@ -250,7 +250,7 @@ export function MemberPodium({ rows, weights }: { rows: MemberRow[]; weights: We
           return (
             <div key={m.userId} className="flex flex-col items-center text-center">
               <motion.div
-                initial={{ opacity: 0, y: 20, scale: 0.8 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ delay: p.delay + 0.4, type: "spring", stiffness: 260, damping: 18 }}
                 className="relative mb-2"
@@ -290,7 +290,7 @@ export function MemberPodium({ rows, weights }: { rows: MemberRow[]; weights: We
           {rest.map((m, i) => (
             <motion.li
               key={m.userId}
-              initial={{ opacity: 0, x: -8 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.04 }}
               className="flex items-center gap-3 py-2.5"
@@ -348,7 +348,7 @@ export function Highlights({
         {items.map((h, i) => (
           <motion.div
             key={h.key}
-            initial={{ opacity: 0, y: 12 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06 }}
             className={cn("card min-w-0 p-4", i === 0 && "col-span-2 border-transparent bg-ink text-bg lg:col-span-1")}

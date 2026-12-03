@@ -54,7 +54,7 @@ export function ImportantAnnouncementBannerClient({ items }: { items: BannerItem
             <motion.article
               key={a.id}
               layout
-              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              initial={false}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, height: 0, marginTop: 0, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 380, damping: 30 }}

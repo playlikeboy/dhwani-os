@@ -52,7 +52,7 @@ export function KeyStatusCard({
 
         <div className="mt-5 flex items-center gap-4">
           {holder ? (
-            <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 22 }}>
+            <motion.div initial={false} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 22 }}>
               <Avatar
                 name={holder.name}
                 src={holder.image}

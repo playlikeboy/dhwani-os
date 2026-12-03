@@ -154,7 +154,7 @@ function Step({ m, delay }: { m: KeyMovementView; delay: number }) {
   const showPeople = m.type !== "admin_note" && m.type !== "marked_missing";
   return (
     <motion.li
-      initial={{ opacity: 0, x: -8 }}
+      initial={false}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay, type: "spring", stiffness: 420, damping: 32 }}
       className="relative flex gap-4 pb-6"

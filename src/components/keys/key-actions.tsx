@@ -236,7 +236,7 @@ export function PendingConfirmationCard({ p }: { p: PendingHandover }) {
   return (
     <motion.div
       id="confirm"
-      initial={{ opacity: 0, y: 8 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       className="relative overflow-hidden rounded-3xl border border-amber/50 bg-amber/10 p-5"
     >
