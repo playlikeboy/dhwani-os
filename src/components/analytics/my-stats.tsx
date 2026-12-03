@@ -35,7 +35,7 @@ export function YourStats({ me, name, image, batch }: { me: MyStats; name: strin
           <div className="flex items-center gap-3">
             <Avatar name={name} src={image} size="lg" />
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3efe2]/50">Your stats</p>
+              <p className="text-xs font-medium text-[#f3efe2]/50">Your stats</p>
               <p className="flex items-center gap-2 font-display text-2xl font-semibold">
                 {name} <BatchBadge value={batch} />
               </p>
@@ -79,7 +79,7 @@ export function YourStats({ me, name, image, batch }: { me: MyStats; name: strin
               { l: "Events", v: me.events },
             ].map((s) => (
               <div key={s.l} className="rounded-2xl bg-[#f3efe2]/5 px-2 py-3">
-                <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#f3efe2]/50">{s.l}</dt>
+                <dt className="text-[11px] font-medium text-[#f3efe2]/55">{s.l}</dt>
                 <dd className="mt-1 flex items-center justify-center gap-1 font-display text-2xl font-semibold">
                   {s.icon && s.v > 0 ? <Flame className="size-4 animate-bob text-coral" aria-hidden /> : null}
                   {s.v}
@@ -96,7 +96,7 @@ export function YourStats({ me, name, image, batch }: { me: MyStats; name: strin
 
         <div className="flex flex-col gap-5">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3efe2]/50">When you play</p>
+            <p className="text-xs font-medium text-[#f3efe2]/50">When you play</p>
             <div className="mt-3 flex h-28 items-end gap-2" role="img" aria-label={me.byWeekday.map((d) => `${d.label} ${d.sessions}`).join(", ")}>
               {ORDER.map((wd, i) => {
                 const d = me.byWeekday[wd]!;
@@ -117,7 +117,7 @@ export function YourStats({ me, name, image, batch }: { me: MyStats; name: strin
             </div>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f3efe2]/50">Solo vs bands</p>
+            <p className="text-xs font-medium text-[#f3efe2]/50">Solo vs bands</p>
             {totalSplit === 0 ? (
               <p className="mt-2 text-sm text-[#f3efe2]/60">No sessions in this period.</p>
             ) : (

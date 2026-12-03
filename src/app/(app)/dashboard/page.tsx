@@ -54,7 +54,7 @@ export default async function DashboardPage() {
       <ImportantAnnouncementBanner actor={actor} />
       {/* Hero */}
       <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
-        <div className="flex flex-col justify-between gap-6">
+        <div className="flex flex-col justify-center gap-5">
           <Greeting name={actor.displayName.split(" ")[0] ?? actor.displayName} />
           {room ? (
             <div className="flex items-center gap-3 text-sm">
@@ -97,9 +97,9 @@ export default async function DashboardPage() {
           <Vinyl className="pointer-events-none absolute -right-16 -top-16 w-48 opacity-40" spinning={Boolean(next)} />
           {next ? (
             <div className="relative">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-stage-ink/50">Next session</p>
+              <p className="text-xs font-medium text-stage-ink/60">Next session</p>
               <p className="mt-3 font-display text-4xl font-semibold tabular-nums tracking-tight text-lime">
-                <Countdown to={next.startsAt.toISOString()} />
+                <Countdown to={next.startsAt.toISOString()} serverNow={Date.now()} />
               </p>
               <p className="mt-3 truncate text-lg font-semibold">{next.title}</p>
               <p className="text-sm text-stage-ink/60">{formatRange(next.startsAt, next.endsAt)}</p>
@@ -116,7 +116,7 @@ export default async function DashboardPage() {
             </div>
           ) : (
             <div className="relative">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-stage-ink/50">Nothing booked</p>
+              <p className="text-xs font-medium text-stage-ink/60">Nothing booked</p>
               <p className="mt-3 max-w-[14rem] font-display text-2xl font-semibold leading-tight">
                 The room is calling. Grab a slot.
               </p>

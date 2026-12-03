@@ -158,7 +158,7 @@ export function LoginPanel({
               ]}
             />
           ) : (
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#b97a00]">dev login · demo accounts</p>
+            <p className="text-xs font-medium text-[#b97a00]">dev login · demo accounts</p>
           )}
           {mode === "signup" ? (
             <Field label="Your name">

@@ -7,9 +7,10 @@ function parts(ms: number) {
 }
 
 /** Live ticking countdown to an instant ("in 2d 4h", "starts in 12:04"). */
-export function Countdown({ to, className }: { to: string; className?: string }) {
+export function Countdown({ to, serverNow, className }: { to: string; serverNow?: number; className?: string }) {
   const target = React.useMemo(() => new Date(to).getTime(), [to]);
-  const [now, setNow] = React.useState<number | null>(null);
+  // Render the server's reading first so the number is there before hydration.
+  const [now, setNow] = React.useState<number | null>(serverNow ?? null);
   React.useEffect(() => {
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);

@@ -238,9 +238,9 @@ export function PermissionMatrix({
         <table className="w-full min-w-[560px] text-sm">
           <thead className="border-y border-line bg-surface-2/50">
             <tr>
-              <th className="px-4 py-2.5 text-left font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-3">Permission</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-ink-3">Permission</th>
               {cols.map((c) => (
-                <th key={c} className="px-3 py-2.5 text-center font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-3">
+                <th key={c} className="px-3 py-2.5 text-center text-xs font-medium text-ink-3">
                   {ROLE_LABEL[c]}
                 </th>
               ))}

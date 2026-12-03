@@ -22,7 +22,7 @@ export function MeetingHero({ m }: { m: MeetingDetail }) {
       <div className="flex items-start gap-4 sm:gap-6">
         <DateBlock date={m.startsAt} accent="rgba(255,255,255,0.92)" size="lg" className="hidden sm:flex" />
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-white/70">
+          <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-white/70">
             <span className="inline-flex items-center gap-1.5">
               {live ? <Equalizer bars={3} className="h-3 w-3 text-white" /> : null}
               {MEETING_TYPE_LABELS[m.type]}

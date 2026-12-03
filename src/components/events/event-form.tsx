@@ -97,7 +97,7 @@ export function EventForm({ initial, onDone }: { initial?: EventFormValues; onDo
         className="rounded-2xl p-4 text-white transition-colors"
         style={{ background: `linear-gradient(135deg, ${v.accentColor}, color-mix(in oklab, ${v.accentColor} 30%, #0b0b0a))` }}
       >
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/80">{EVENT_TYPE_LABELS[v.type]}</p>
+        <p className="text-xs font-medium text-white/80">{EVENT_TYPE_LABELS[v.type]}</p>
         <p className="mt-1 font-display text-2xl font-bold uppercase leading-none tracking-tight">{v.title || "Your event"}</p>
       </div>
       <Field label="Title">
