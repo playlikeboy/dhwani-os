@@ -259,7 +259,9 @@
     border-radius: var(--radius-card);
     box-shadow: var(--shadow);
   }
+  /* Texture retired: surfaces stay clean. Kept as a hook so markup needn't change. */
   .grain::before {
+    display: none;
     content: "";
     position: absolute;
     inset: 0;

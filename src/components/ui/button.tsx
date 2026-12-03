@@ -9,7 +9,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-lime text-lime-ink shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_8px_24px_-10px_var(--lime)] hover:shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_10px_30px_-8px_var(--lime)] hover:brightness-105",
+          "bg-lime text-lime-ink shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_1px_2px_rgb(0_0_0/0.18)] hover:brightness-105 active:brightness-95",
         coral: "bg-coral text-coral-ink hover:brightness-110",
         secondary: "bg-surface-2 text-ink hover:bg-surface-3",
         outline: "border border-line-strong bg-transparent text-ink hover:bg-surface-2",

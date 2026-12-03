@@ -41,8 +41,7 @@ export function BandmateFinder({ ledBands }: { ledBands: LedBand[] }) {
   };
 
   return (
-    <section className="grain relative overflow-hidden rounded-[1.75rem] border border-line bg-ink p-5 text-bg sm:p-7" aria-labelledby="bandmates-title">
-      <div className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-lime/20 blur-3xl" />
+    <section className="grain relative overflow-hidden rounded-[1.75rem] border border-line bg-ink p-5 text-bg sm:p-7" aria-labelledby="bandmates-title"> 
       <FloatingNotes className="pointer-events-none absolute right-4 top-4 w-36 text-lime/40" />
       <p className="label-mono !text-lime/80">Find your bandmates</p>
       <h2 id="bandmates-title" className="mt-2 max-w-md text-3xl font-semibold leading-tight sm:text-4xl">

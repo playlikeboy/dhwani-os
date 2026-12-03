@@ -63,8 +63,7 @@ export function CheckInFlow({ initialCode }: { initialCode?: string }) {
         </motion.div>
       ) : (
         <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <Card className="grain overflow-hidden p-6">
-            <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-lime/20 blur-3xl" />
+          <Card className="grain overflow-hidden p-6"> 
             <div className="relative mb-5 flex items-center gap-3">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-lime text-lime-ink">
                 <DoorOpen className="size-6" />

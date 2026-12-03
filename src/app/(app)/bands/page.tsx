@@ -36,8 +36,7 @@ export default async function BandsPage({ searchParams }: { searchParams: SP }) 
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#262622] bg-[#0f0f0d] px-5 py-7 text-[#f3efe2] sm:px-8 sm:py-9">
-        <div className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-[#c6f432]/15 blur-3xl" />
+      <section className="relative overflow-hidden rounded-2xl border border-[#262622] bg-[#0f0f0d] px-5 py-7 text-[#f3efe2] sm:px-8 sm:py-9"> 
         <FloatingNotes className="pointer-events-none absolute right-4 top-4 hidden w-44 text-[#c6f432]/40 sm:block" />
         <div className="relative max-w-xl">
           <p className="mb-2 text-xs font-medium text-[#8fa58a]">Society bands</p>

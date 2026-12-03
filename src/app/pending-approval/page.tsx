@@ -36,8 +36,7 @@ export default async function PendingPage() {
   if (actor.state === "onboarding") redirect("/onboarding");
   const c = COPY[actor.state];
   return (
-    <main className="grain relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 py-16 text-center">
-      <div className="pointer-events-none absolute left-1/2 top-1/3 size-[34rem] -translate-x-1/2 rounded-full bg-lime/10 blur-3xl" />
+    <main className="grain relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 py-16 text-center"> 
       <DhwaniLogo size={48} className="mb-8" />
       <Cassette className="relative w-64 drop-shadow-2xl" title={actor.state === "pending" ? "PENDING · SIDE B" : "DHWANI VOL. 1"} />
       <p className="label-mono mt-10 flex items-center gap-2">

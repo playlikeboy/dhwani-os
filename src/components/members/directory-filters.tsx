@@ -88,7 +88,7 @@ export function DirectoryFilters({ facets }: { facets: Facets }) {
             className={cn(
               "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-all active:scale-95",
               role === r
-                ? "border-transparent bg-lime text-lime-ink shadow-[0_6px_18px_-8px_var(--lime)]"
+                ? "border-transparent bg-lime text-lime-ink"
                 : "border-line-strong/70 text-ink-2 hover:text-ink",
             )}
           >

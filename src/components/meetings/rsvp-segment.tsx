@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 type Rsvp = "going" | "maybe" | "not_going";
 
 const OPTIONS: Array<{ value: Rsvp; label: string; icon: React.ReactNode; on: string }> = [
-  { value: "going", label: "Going", icon: <Check />, on: "bg-lime text-lime-ink shadow-[0_8px_24px_-10px_var(--lime)]" },
+  { value: "going", label: "Going", icon: <Check />, on: "bg-lime text-lime-ink" },
   { value: "maybe", label: "Maybe", icon: <HelpCircle />, on: "bg-amber text-[#1d1500]" },
   { value: "not_going", label: "Not going", icon: <X />, on: "bg-surface-3 text-ink" },
 ];

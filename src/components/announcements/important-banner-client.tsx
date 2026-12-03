@@ -59,15 +59,11 @@ export function ImportantAnnouncementBannerClient({ items }: { items: BannerItem
               exit={{ opacity: 0, height: 0, marginTop: 0, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 380, damping: 30 }}
               className={cn(
-                "relative overflow-hidden rounded-3xl p-4 pr-12 ring-1 sm:p-5 sm:pr-14",
+                "relative overflow-hidden rounded-2xl p-4 pr-12 ring-1 sm:p-5 sm:pr-14",
                 urgent ? "bg-coral/12 ring-coral/40" : "bg-amber/10 ring-amber/35",
               )}
               role={urgent ? "alert" : "status"}
             >
-              <span
-                aria-hidden
-                className={cn("absolute inset-y-0 left-0 w-1.5", urgent ? "bg-coral" : "bg-amber")}
-              />
               <div className="flex items-start gap-3">
                 <span
                   className={cn(
@@ -81,10 +77,10 @@ export function ImportantAnnouncementBannerClient({ items }: { items: BannerItem
                   {urgent ? <Siren className="relative size-5" /> : <Megaphone className="relative size-5" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className={cn("label-mono", urgent ? "text-coral" : "text-amber")}>
-                    // {urgent ? "urgent" : "important"} · {a.authorName} · {a.when}
+                  <h2 className="text-lg font-semibold leading-snug">{a.title}</h2>
+                  <p className="mt-0.5 text-xs text-ink-3">
+                    <span className={cn("font-semibold", urgent ? "text-coral" : "text-amber")}>{urgent ? "Urgent" : "Important"}</span> · {a.authorName} · {a.when}
                   </p>
-                  <h2 className="mt-1 text-lg font-semibold leading-snug">{a.title}</h2>
                   <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-ink-2">{a.body}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {a.requiresAck ? (

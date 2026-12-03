@@ -50,8 +50,7 @@ export default async function EquipmentDetailPage({ params }: { params: Promise<
         <ArrowLeft className="size-4" /> All gear
       </Link>
 
-      <section className={cn("card relative overflow-hidden p-5 sm:p-7", item.status === "damaged" && "ring-1 ring-danger/50")}>
-        <div aria-hidden className={cn("pointer-events-none absolute -right-16 -top-16 size-56 rounded-full opacity-25 blur-3xl", meta.dot)} />
+      <section className={cn("card relative overflow-hidden p-5 sm:p-7", item.status === "damaged" && "ring-1 ring-danger/50")}> 
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-surface-2 text-lime-text sm:size-28">
             {item.image ? (

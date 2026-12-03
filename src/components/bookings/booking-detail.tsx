@@ -229,8 +229,7 @@ export function BookingDetailView({ b, initialCode }: { b: BookingDetailData; in
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-5">
         {/* Hero */}
-        <Card className={cn("grain overflow-hidden p-5 sm:p-7", live && "border-lime-text/60 glow-lime")}>
-          <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-lime/15 blur-3xl" />
+        <Card className={cn("grain overflow-hidden p-5 sm:p-7", live && "border-lime-text/60 glow-lime")}> 
           <div className="relative flex flex-wrap items-center gap-2">
             {live ? (
               <Badge tone="solid">

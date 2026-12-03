@@ -381,7 +381,7 @@ export function TimeGrid({
                 {/* now line */}
                 {date === today ? (
                   <div className="pointer-events-none absolute inset-x-0 z-20" style={{ top: nowMin * pxPerMin }}>
-                    <div className="relative h-0.5 bg-coral shadow-[0_0_10px_var(--coral)]">
+                    <div className="relative h-0.5 bg-coral">
                       <span className="absolute -left-1.5 -top-[5px] size-3 rounded-full bg-coral ring-2 ring-surface" />
                     </div>
                   </div>
@@ -395,7 +395,7 @@ export function TimeGrid({
                       exit={{ opacity: 0 }}
                       className={cn(
                         "pointer-events-none absolute inset-x-1 z-20 rounded-lg border-2 px-2 py-1",
-                        selProblem ? "border-danger bg-danger/15" : "border-lime-text bg-lime/30 shadow-[0_10px_30px_-10px_var(--lime)]",
+                        selProblem ? "border-danger bg-danger/15" : "border-lime-text bg-lime/30",
                       )}
                       style={{ top: sel.start * pxPerMin, height: (sel.end - sel.start) * pxPerMin }}
                     >

@@ -31,8 +31,7 @@ export function BookingSuccess({ booking, onAnother }: { booking: BookedSummary;
       role="dialog"
       aria-modal
       aria-label="Booking confirmed"
-    >
-      <div className="pointer-events-none absolute left-1/2 top-1/3 size-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/20 blur-3xl" />
+    > 
       {Array.from({ length: 6 }, (_, i) => (
         <motion.div
           key={i}

@@ -359,7 +359,7 @@ export function AppShell({ user, mode, children }: { user: ShellUser; mode: "mem
                     {isBook ? (
                       <span
                         className={cn(
-                          "-mt-7 flex size-14 items-center justify-center rounded-2xl bg-lime text-lime-ink shadow-[0_10px_30px_-8px_var(--lime)] transition-transform active:scale-90",
+                          "-mt-7 flex size-14 items-center justify-center rounded-2xl bg-lime text-lime-ink shadow-[0_4px_12px_rgb(0_0_0/0.35)] transition-transform active:scale-90",
                           active && "ring-4 ring-lime/25",
                         )}
                       >

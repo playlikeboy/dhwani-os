@@ -29,8 +29,7 @@ export function YourStats({ me, name, image, batch }: { me: MyStats; name: strin
   const totalSplit = me.bandSplit.reduce((s, b) => s + b.sessions, 0);
   const percentile = me.rank && me.rankedMembers > 0 ? Math.max(1, Math.round((me.rank / me.rankedMembers) * 100)) : null;
   return (
-    <section className={cn("grain relative overflow-hidden rounded-[1.5rem] border border-line bg-[#0b0b0a] p-5 text-[#f3efe2] sm:p-6", CHART_VARS)}>
-      <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-lime/20 blur-3xl" />
+    <section className={cn("grain relative overflow-hidden rounded-[1.5rem] border border-line bg-[#0b0b0a] p-5 text-[#f3efe2] sm:p-6", CHART_VARS)}> 
       <div className="relative grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">

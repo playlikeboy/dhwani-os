@@ -34,19 +34,11 @@ export function KeyStatusCard({
     <section
       aria-label={`${status.name} status`}
       className={cn(
-        "relative overflow-hidden rounded-3xl border bg-stage text-stage-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)]",
+        "relative overflow-hidden rounded-2xl border bg-stage text-stage-ink",
         status.status === "missing" ? "border-coral/60" : "border-white/10",
       )}
     >
-      {/* soft spotlight + grain */}
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute -right-24 -top-24 size-72 rounded-full blur-3xl",
-          status.status === "missing" ? "bg-coral/25" : status.status === "unknown" ? "bg-white/10" : "bg-lime/20",
-        )}
-      />
-      <div className="grain pointer-events-none absolute inset-0 opacity-40" aria-hidden />
+
       <div className={cn("relative p-5 sm:p-7", variant === "compact" && "sm:p-6")}>
         <div className="flex items-center gap-2">
           <span className="flex size-8 items-center justify-center rounded-xl bg-white/10 text-lime">
@@ -65,7 +57,7 @@ export function KeyStatusCard({
                 name={holder.name}
                 src={holder.image}
                 size={variant === "compact" ? "lg" : "xl"}
-                className={cn("ring-4 ring-lime/40", variant !== "compact" && "size-16 text-2xl sm:size-24 sm:text-3xl")}
+                className={cn("ring-2 ring-lime/50", variant !== "compact" && "size-16 text-2xl sm:size-24 sm:text-3xl")}
               />
             </motion.div>
           ) : (

@@ -69,7 +69,7 @@ export function RsvpButtons({
           base,
           h,
           value === "going"
-            ? "bg-lime text-lime-ink shadow-[0_8px_24px_-10px_var(--lime)]"
+            ? "bg-lime text-lime-ink"
             : "border border-line-strong bg-surface text-ink hover:bg-surface-2",
         )}
       >
