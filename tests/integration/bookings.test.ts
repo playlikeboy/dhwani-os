@@ -16,6 +16,7 @@ import {
   notifications,
   roomBlocks,
   userProfiles,
+  roomOpenOverrides,
 } from "@/db/schema";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings-schema";
 import { addDays, fromLocal, parseHm, weekdayOf } from "@/lib/time";
@@ -673,6 +674,7 @@ describe("queries", () => {
   });
 
   it("suggests next available slots around existing bookings and reports room status", async () => {
+    await db.delete(roomOpenOverrides); // test the plain weekly windows, not the academic calendar
     await book(alice, MON, "17:30", "18:30");
     const next = await getNextAvailable(db, { durationMinutes: 60, limit: 3 }, NOW);
     expect(next.map((n) => n.start.toISOString())).toEqual([

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { auditLogs, bookings, notifications, roomAvailability } from "@/db/schema";
+import { auditLogs, bookings, notifications, roomAvailability, roomOpenOverrides } from "@/db/schema";
 import { addDays, fromLocal, parseHm } from "@/lib/time";
 import type { Actor } from "@/server/actor";
 import { AppError, type ErrorCode } from "@/server/errors";
@@ -82,6 +82,7 @@ describe("room configuration", () => {
 
 describe("weekly schedule", () => {
   it("replaces the schedule and changes what can be booked", async () => {
+    await db.delete(roomOpenOverrides); // test the plain weekly windows, not the academic calendar
     await expectErr(book(alice, TUE, "10:00", "11:00"), "VALIDATION");
     const existing = await book(alice, MON, "18:00", "19:00");
     await expectErr(setWeeklyAvailability(db, alice, roomId, []), "FORBIDDEN");
